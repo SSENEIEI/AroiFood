@@ -1,0 +1,104 @@
+import { NextResponse } from 'next/server';
+import bcrypt from 'bcryptjs';
+import { query, insert, transaction } from '@/lib/db';
+import { generateSlug } from '@/lib/utils';
+import { initDatabase } from '@/lib/db-init';
+
+// Flag to track if DB has been initialized
+let dbInitialized = false;
+
+/**
+ * POST /api/shops — สมัครสมาชิก + สร้างร้านค้า
+ */
+export async function POST(request) {
+  try {
+    // Auto-init database on first request
+    if (!dbInitialized) {
+      try {
+        await initDatabase();
+        dbInitialized = true;
+      } catch (e) {
+        console.error('DB init warning:', e.message);
+      }
+    }
+
+    const body = await request.json();
+    const { name, email, password, shopName, shopDescription, promptpayId, promptpayName } = body;
+
+    // Validation
+    if (!name || !email || !password || !shopName) {
+      return NextResponse.json(
+        { error: 'กรุณากรอกข้อมูลที่จำเป็นให้ครบ' },
+        { status: 400 }
+      );
+    }
+
+    if (password.length < 6) {
+      return NextResponse.json(
+        { error: 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร' },
+        { status: 400 }
+      );
+    }
+
+    // ตรวจสอบ email ซ้ำ
+    const existingUser = await query('SELECT id FROM users WHERE email = ?', [email]);
+    if (existingUser.length > 0) {
+      return NextResponse.json(
+        { error: 'อีเมลนี้ถูกใช้งานแล้ว' },
+        { status: 400 }
+      );
+    }
+
+    // Hash password
+    const hashedPassword = await bcrypt.hash(password, 12);
+    const slug = generateSlug(shopName);
+
+    // สร้าง User + Shop ใน Transaction
+    const result = await transaction(async (conn) => {
+      // 1. สร้าง user ก่อน (ยังไม่มี shop_id)
+      const [userResult] = await conn.execute(
+        'INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)',
+        [name, email, hashedPassword, 'owner']
+      );
+      const userId = userResult.insertId;
+
+      // 2. สร้าง shop
+      const [shopResult] = await conn.execute(
+        `INSERT INTO shops (owner_id, name, slug, description, promptpay_id, promptpay_name, subscription_expire_date) 
+         VALUES (?, ?, ?, ?, ?, ?, DATE_ADD(CURDATE(), INTERVAL 30 DAY))`,
+        [userId, shopName, slug, shopDescription || null, promptpayId || null, promptpayName || null]
+      );
+      const shopId = shopResult.insertId;
+
+      // 3. อัปเดต user ให้ link กับ shop
+      await conn.execute(
+        'UPDATE users SET shop_id = ? WHERE id = ?',
+        [shopId, userId]
+      );
+
+      // 4. สร้างหมวดหมู่เริ่มต้น
+      await conn.execute(
+        'INSERT INTO menu_categories (shop_id, name, sort_order) VALUES (?, ?, ?), (?, ?, ?), (?, ?, ?)',
+        [shopId, 'อาหารจานเดียว', 1, shopId, 'เครื่องดื่ม', 2, shopId, 'ของหวาน', 3]
+      );
+
+      return { userId, shopId, slug };
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: 'สมัครสมาชิกสำเร็จ! ฟรี 30 วันแรก',
+      data: {
+        shopId: result.shopId,
+        slug: result.slug,
+      },
+    }, { status: 201 });
+
+  } catch (error) {
+    console.error('Register error:', error);
+    return NextResponse.json(
+      { error: 'เกิดข้อผิดพลาดในการสมัครสมาชิก' },
+      { status: 500 }
+    );
+  }
+}

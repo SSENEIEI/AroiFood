@@ -1,0 +1,168 @@
+import { NextResponse } from 'next/server';
+import { query, insert, transaction } from '@/lib/db';
+import { generateOrderNumber } from '@/lib/utils';
+
+/**
+ * POST /api/orders — สร้างออเดอร์ใหม่ (ลูกค้า)
+ */
+export async function POST(request) {
+  try {
+    const body = await request.json();
+    const { shopId, items, customerName, customerPhone, notes } = body;
+
+    if (!shopId || !items || items.length === 0) {
+      return NextResponse.json(
+        { error: 'กรุณาระบุร้านค้าและรายการอาหาร' },
+        { status: 400 }
+      );
+    }
+
+    // ตรวจสอบร้านว่ายังเปิดอยู่
+    const shops = await query(
+      'SELECT id, is_open, status, subscription_expire_date FROM shops WHERE id = ?',
+      [shopId]
+    );
+
+    if (shops.length === 0) {
+      return NextResponse.json({ error: 'ไม่พบร้านค้า' }, { status: 404 });
+    }
+
+    const shop = shops[0];
+    if (!shop.is_open || shop.status !== 'active') {
+      return NextResponse.json({ error: 'ร้านค้าปิดให้บริการอยู่' }, { status: 400 });
+    }
+
+    // คำนวณราคารวม
+    let totalAmount = 0;
+    const validatedItems = [];
+
+    for (const item of items) {
+      const menus = await query(
+        'SELECT id, name, price, is_available FROM menus WHERE id = ? AND shop_id = ?',
+        [item.menuId, shopId]
+      );
+
+      if (menus.length === 0) {
+        return NextResponse.json({ error: `ไม่พบเมนู ID: ${item.menuId}` }, { status: 400 });
+      }
+
+      const menu = menus[0];
+      if (!menu.is_available) {
+        return NextResponse.json({ error: `"${menu.name}" หมดแล้ว` }, { status: 400 });
+      }
+
+      const quantity = Math.max(1, parseInt(item.quantity) || 1);
+      totalAmount += menu.price * quantity;
+
+      validatedItems.push({
+        menuId: menu.id,
+        menuName: menu.name,
+        unitPrice: menu.price,
+        quantity,
+        specialInstructions: item.specialInstructions || null,
+      });
+    }
+
+    // สร้าง order ใน transaction
+    const result = await transaction(async (conn) => {
+      // ดึง order count วันนี้เพื่อสร้าง order number
+      const [countResult] = await conn.execute(
+        'SELECT COUNT(*) as cnt FROM orders WHERE shop_id = ? AND order_date = CURDATE()',
+        [shopId]
+      );
+      const orderNumber = generateOrderNumber(countResult[0].cnt + 1);
+
+      // สร้าง order
+      const [orderResult] = await conn.execute(
+        `INSERT INTO orders (shop_id, order_number, customer_name, customer_phone, total_amount, status, notes, order_date) 
+         VALUES (?, ?, ?, ?, ?, 'pending_payment', ?, CURDATE())`,
+        [shopId, orderNumber, customerName || null, customerPhone || null, totalAmount, notes || null]
+      );
+      const orderId = orderResult.insertId;
+
+      // สร้าง order items
+      for (const item of validatedItems) {
+        await conn.execute(
+          `INSERT INTO order_items (order_id, menu_id, menu_name, quantity, unit_price, special_instructions) 
+           VALUES (?, ?, ?, ?, ?, ?)`,
+          [orderId, item.menuId, item.menuName, item.quantity, item.unitPrice, item.specialInstructions]
+        );
+      }
+
+      return { orderId, orderNumber };
+    });
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        orderId: result.orderId,
+        orderNumber: result.orderNumber,
+        totalAmount,
+      },
+    }, { status: 201 });
+
+  } catch (error) {
+    console.error('Create order error:', error);
+    return NextResponse.json({ error: 'เกิดข้อผิดพลาดในการสร้างออเดอร์' }, { status: 500 });
+  }
+}
+
+/**
+ * GET /api/orders?shopId=xxx&status=xxx&date=xxx — ดูออเดอร์ร้าน (Merchant)
+ */
+export async function GET(request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const shopId = searchParams.get('shopId');
+    const status = searchParams.get('status');
+    const date = searchParams.get('date');
+
+    if (!shopId) {
+      return NextResponse.json({ error: 'ต้องระบุ shopId' }, { status: 400 });
+    }
+
+    let sql = `
+      SELECT o.*, 
+        JSON_ARRAYAGG(
+          JSON_OBJECT(
+            'id', oi.id, 
+            'menuName', oi.menu_name, 
+            'quantity', oi.quantity, 
+            'unitPrice', oi.unit_price, 
+            'specialInstructions', oi.special_instructions
+          )
+        ) as items
+      FROM orders o 
+      LEFT JOIN order_items oi ON o.id = oi.order_id 
+      WHERE o.shop_id = ?
+    `;
+    const values = [shopId];
+
+    if (status && status !== 'all') {
+      sql += ' AND o.status = ?';
+      values.push(status);
+    }
+
+    if (date) {
+      sql += ' AND o.order_date = ?';
+      values.push(date);
+    } else {
+      sql += ' AND o.order_date = CURDATE()';
+    }
+
+    sql += ' GROUP BY o.id ORDER BY o.created_at DESC';
+
+    const orders = await query(sql, values);
+
+    // Parse JSON items
+    const parsed = orders.map(order => ({
+      ...order,
+      items: typeof order.items === 'string' ? JSON.parse(order.items) : order.items,
+    }));
+
+    return NextResponse.json({ data: parsed });
+  } catch (error) {
+    console.error('Get orders error:', error);
+    return NextResponse.json({ error: 'เกิดข้อผิดพลาด' }, { status: 500 });
+  }
+}

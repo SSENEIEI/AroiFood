@@ -15,7 +15,7 @@ export default function HomePage() {
               เข้าสู่ระบบ
             </Link>
             <Link href="/register" className="btn btn-primary btn-sm">
-              เปิดร้านฟรี
+              เปิดร้าน
             </Link>
           </div>
         </div>
@@ -40,6 +40,9 @@ export default function HomePage() {
             <Link href="/register" className="btn btn-primary btn-lg" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <Store size={20} /> เปิดร้านเลย
             </Link>
+            <div style={{ width: '100%', fontSize: '0.875rem', color: 'var(--text-secondary)', marginTop: '-0.5rem', marginBottom: '1rem' }}>
+              ทดลองใช้ฟรี 7 วัน ไม่มีข้อผูกมัด
+            </div>
             <Link href="/login" className="btn btn-secondary btn-lg">
               เข้าสู่ระบบ
             </Link>

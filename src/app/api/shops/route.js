@@ -66,7 +66,7 @@ export async function POST(request) {
       // 2. สร้าง shop
       const [shopResult] = await conn.execute(
         `INSERT INTO shops (owner_id, name, slug, description, promptpay_id, promptpay_name, subscription_expire_date) 
-         VALUES (?, ?, ?, ?, ?, ?, DATE_ADD(CURDATE(), INTERVAL 30 DAY))`,
+         VALUES (?, ?, ?, ?, ?, ?, DATE_ADD(CURDATE(), INTERVAL 7 DAY))`,
         [userId, shopName, slug, shopDescription || null, promptpayId || null, promptpayName || null]
       );
       const shopId = shopResult.insertId;
@@ -88,7 +88,7 @@ export async function POST(request) {
 
     return NextResponse.json({
       success: true,
-      message: 'สมัครสมาชิกสำเร็จ! ฟรี 30 วันแรก',
+      message: 'สมัครสมาชิกสำเร็จ! ฟรี 7 วันแรก',
       data: {
         shopId: result.shopId,
         slug: result.slug,

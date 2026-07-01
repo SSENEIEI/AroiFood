@@ -131,7 +131,7 @@ function LoginForm() {
         </div>
 
         <div className="auth-footer">
-          ยังไม่มีบัญชี? <Link href="/register" style={{ fontWeight: 600 }}>เปิดร้านฟรี</Link>
+          ยังไม่มีบัญชี? <Link href="/register" style={{ fontWeight: 600 }}>เปิดร้าน (ทดลองใช้ฟรี 7 วัน)</Link>
         </div>
       </div>
     </div>

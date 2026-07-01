@@ -35,6 +35,14 @@ function LoginForm() {
           text: res.error,
         });
       } else {
+        await Swal.fire({
+          icon: 'success',
+          title: 'เข้าสู่ระบบสำเร็จ',
+          text: 'กำลังพาท่านเข้าสู่ระบบ...',
+          timer: 1500,
+          showConfirmButton: false
+        });
+
         // ดึง session เพื่อเช็ค role
         const sessionRes = await fetch('/api/auth/session');
         const session = await sessionRes.json();

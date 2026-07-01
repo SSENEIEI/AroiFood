@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { query, insert, transaction } from '@/lib/db';
 import { generateOrderNumber } from '@/lib/utils';

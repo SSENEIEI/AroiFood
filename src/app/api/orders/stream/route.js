@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { query } from '@/lib/db';
 
 /**
@@ -24,7 +25,10 @@ export async function GET(request) {
     async start(controller) {
       // ส่ง initial connection event
       controller.enqueue(
-        encoder.encode(`event: connected\ndata: ${JSON.stringify({ message: 'connected' })}\n\n`)
+        encoder.encode(`event: connected
+data: ${JSON.stringify({ message: 'connected' })}
+
+`)
       );
 
       // Poll ทุก 3 วินาที
@@ -64,12 +68,17 @@ export async function GET(request) {
           if (data !== lastData) {
             lastData = data;
             controller.enqueue(
-              encoder.encode(`event: update\ndata: ${data}\n\n`)
+              encoder.encode(`event: update
+data: ${data}
+
+`)
             );
           }
 
           // Heartbeat
-          controller.enqueue(encoder.encode(`: heartbeat\n\n`));
+          controller.enqueue(encoder.encode(`: heartbeat
+
+`));
         } catch (error) {
           console.error('SSE poll error:', error);
         }

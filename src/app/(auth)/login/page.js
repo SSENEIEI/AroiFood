@@ -1,11 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { Store, CheckCircle, XCircle } from 'lucide-react';
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const registered = searchParams.get('registered');
@@ -53,8 +54,8 @@ export default function LoginPage() {
     <div className="auth-page">
       <div className="auth-card animate-slideUp">
         <div className="auth-header">
-          <Link href="/" className="navbar-brand" style={{ justifyContent: 'center' }}>
-            🍜 <span>AroiFood</span>
+          <Link href="/" className="navbar-brand" style={{ justifyContent: 'center', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Store size={24} /> <span>AroiFood</span>
           </Link>
           <h1>เข้าสู่ระบบ</h1>
           <p>จัดการร้านค้าของคุณ</p>
@@ -70,7 +71,7 @@ export default function LoginPage() {
               fontSize: '0.875rem',
               marginBottom: '1rem',
             }}>
-              ✅ สมัครสมาชิกสำเร็จ! กรุณาเข้าสู่ระบบ
+              <CheckCircle size={16} style={{ display: 'inline', marginBottom: '-3px', marginRight: '0.25rem' }} /> สมัครสมาชิกสำเร็จ! กรุณาเข้าสู่ระบบ
             </div>
           )}
 
@@ -83,7 +84,7 @@ export default function LoginPage() {
               fontSize: '0.875rem',
               marginBottom: '1rem',
             }}>
-              ❌ {error}
+              <XCircle size={16} style={{ display: 'inline', marginBottom: '-3px', marginRight: '0.25rem' }} /> {error}
             </div>
           )}
 
@@ -132,5 +133,13 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="loading-overlay"><div className="spinner" /></div>}>
+      <LoginForm />
+    </Suspense>
   );
 }

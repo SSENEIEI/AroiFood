@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useCart } from '@/hooks/useCart';
 import { formatPrice } from '@/lib/utils';
+import { UtensilsCrossed, Store, ShoppingCart, FileText, Frown, Lock } from 'lucide-react';
 
 export default function ShopMenuPage() {
   const params = useParams();
@@ -81,7 +82,7 @@ export default function ShopMenuPage() {
   if (error) {
     return (
       <div className="loading-overlay" style={{ minHeight: '100vh' }}>
-        <div className="empty-state-icon">😞</div>
+        <div className="empty-state-icon"><Frown size={48} /></div>
         <h3>{error}</h3>
         <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem' }}>
           กรุณาตรวจสอบ QR Code แล้วลองใหม่
@@ -93,7 +94,7 @@ export default function ShopMenuPage() {
   if (!shop.is_open || shop.status !== 'active') {
     return (
       <div className="loading-overlay" style={{ minHeight: '100vh' }}>
-        <div className="empty-state-icon">🔒</div>
+        <div className="empty-state-icon"><Lock size={48} /></div>
         <h3>ร้านปิดให้บริการชั่วคราว</h3>
         <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem' }}>
           กรุณาลองใหม่ภายหลัง
@@ -138,7 +139,7 @@ export default function ShopMenuPage() {
       <div style={{ padding: '1rem' }}>
         {filteredMenus.length === 0 ? (
           <div className="empty-state">
-            <div className="empty-state-icon">🍽️</div>
+            <div className="empty-state-icon"><UtensilsCrossed size={48} /></div>
             <div className="empty-state-title">ยังไม่มีเมนูในหมวดนี้</div>
           </div>
         ) : (
@@ -161,7 +162,7 @@ export default function ShopMenuPage() {
                     fontSize: '2.5rem',
                   }}
                 >
-                  {!menu.image_url && '🍜'}
+                  {!menu.image_url && <Store size={32} color="var(--primary-400)" />}
                 </div>
                 <div className="menu-card-body">
                   <div className="menu-card-name">{menu.name}</div>
@@ -218,7 +219,7 @@ export default function ShopMenuPage() {
           />
           <div className="cart-drawer">
             <div className="cart-drawer-header">
-              <h3>🛒 ตะกร้าของคุณ</h3>
+              <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><ShoppingCart size={20} /> ตะกร้าของคุณ</h3>
               <button className="btn btn-ghost btn-sm" onClick={() => setShowCart(false)}>✕</button>
             </div>
             <div className="cart-drawer-body">
@@ -228,7 +229,7 @@ export default function ShopMenuPage() {
                     <div className="cart-item-name">{item.menuName}</div>
                     <div className="cart-item-price">{formatPrice(item.price)} / ชิ้น</div>
                     {item.specialInstructions && (
-                      <div className="cart-item-special">📝 {item.specialInstructions}</div>
+                      <div className="cart-item-special" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}><FileText size={12} /> {item.specialInstructions}</div>
                     )}
                   </div>
                   <div className="cart-quantity-control">
@@ -263,10 +264,10 @@ export default function ShopMenuPage() {
                 </button>
                 <button
                   className="btn btn-primary btn-lg"
-                  style={{ flex: 1 }}
+                  style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
                   onClick={handleCheckout}
                 >
-                  🍜 สั่งอาหาร ({cart.totalItems} รายการ)
+                  <Store size={20} /> สั่งอาหาร ({cart.totalItems} รายการ)
                 </button>
               </div>
             </div>

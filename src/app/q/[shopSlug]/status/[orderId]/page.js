@@ -4,11 +4,12 @@ import { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import { useSSE } from '@/hooks/useSSE';
 import { formatPrice, ORDER_STATUS } from '@/lib/utils';
+import { ClipboardList, CookingPot, CheckCircle, FileText, Frown, PartyPopper, Check } from 'lucide-react';
 
 const STATUS_STEPS = [
-  { key: 'pending_confirm', label: 'รอยืนยัน', icon: '📋' },
-  { key: 'preparing', label: 'กำลังทำ', icon: '🍳' },
-  { key: 'ready', label: 'พร้อมรับ', icon: '✅' },
+  { key: 'pending_confirm', label: 'รอยืนยัน', icon: <ClipboardList size={16} /> },
+  { key: 'preparing', label: 'กำลังทำ', icon: <CookingPot size={16} /> },
+  { key: 'ready', label: 'พร้อมรับ', icon: <CheckCircle size={16} /> },
 ];
 
 export default function OrderStatusPage() {
@@ -60,7 +61,7 @@ export default function OrderStatusPage() {
   if (!order) {
     return (
       <div className="loading-overlay" style={{ minHeight: '100vh' }}>
-        <div className="empty-state-icon">😞</div>
+        <div className="empty-state-icon"><Frown size={48} /></div>
         <h3>ไม่พบออเดอร์</h3>
       </div>
     );
@@ -103,8 +104,8 @@ export default function OrderStatusPage() {
             </p>
           )}
 
-          <div className="queue-status-text" style={{ color: currentStatus.color }}>
-            {currentStatus.icon} {currentStatus.label}
+          <div className="queue-status-text" style={{ color: currentStatus.color, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
+            {currentStatus.label}
           </div>
         </div>
 
@@ -127,7 +128,9 @@ export default function OrderStatusPage() {
 
         {/* Order Details */}
         <div className="card" style={{ marginTop: '1rem' }}>
-          <div className="card-header">📋 รายการอาหาร</div>
+          <div className="card-header" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <ClipboardList size={20} /> รายการอาหาร
+          </div>
           <div className="card-body">
             <ul className="order-items-list">
               {items.map((item, i) => (
@@ -135,8 +138,8 @@ export default function OrderStatusPage() {
                   <span>
                     {item.menu_name} x{item.quantity}
                     {item.special_instructions && (
-                      <span style={{ display: 'block', fontSize: '0.75rem', color: 'var(--primary-500)' }}>
-                        📝 {item.special_instructions}
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.75rem', color: 'var(--primary-500)', marginTop: '0.25rem' }}>
+                        <FileText size={12} /> {item.special_instructions}
                       </span>
                     )}
                   </span>
@@ -160,7 +163,9 @@ export default function OrderStatusPage() {
             borderRadius: 'var(--radius-lg)',
             textAlign: 'center',
           }}>
-            <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>🎉</div>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.5rem', color: 'var(--success-600)' }}>
+              <PartyPopper size={48} />
+            </div>
             <h3 style={{ color: 'var(--success-700)' }}>อาหารพร้อมแล้ว!</h3>
             <p style={{ color: 'var(--success-600)', fontSize: '0.875rem' }}>
               กรุณารับอาหารที่เคาน์เตอร์
@@ -175,7 +180,9 @@ export default function OrderStatusPage() {
             textAlign: 'center',
             color: 'var(--text-secondary)',
           }}>
-            ✅ ออเดอร์เสร็จสมบูรณ์ ขอบคุณที่ใช้บริการ!
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
+              <CheckCircle size={20} /> ออเดอร์เสร็จสมบูรณ์ ขอบคุณที่ใช้บริการ!
+            </div>
           </div>
         )}
       </div>

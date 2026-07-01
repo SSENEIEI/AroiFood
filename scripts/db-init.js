@@ -12,6 +12,17 @@ async function main() {
     const { config } = await import('dotenv');
     config({ path: '.env.local' });
     
+    // Create database first if not exists
+    const mysql = await import('mysql2/promise');
+    const connection = await mysql.createConnection({
+      host: process.env.DB_HOST || 'localhost',
+      user: process.env.DB_USER || 'root',
+      password: process.env.DB_PASSWORD || '',
+    });
+    
+    await connection.query('CREATE DATABASE IF NOT EXISTS aroifood CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;');
+    await connection.end();
+    
     const { initDatabase } = await import('../src/lib/db-init.js');
     await initDatabase();
     

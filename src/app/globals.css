@@ -1290,6 +1290,8 @@ h4 { font-size: 1.125rem; }
    Slip Upload
    ============================================ */
 .slip-upload {
+  display: block;
+  width: 100%;
   border: 2px dashed var(--border-medium);
   border-radius: var(--radius-lg);
   padding: 2rem;
@@ -1401,7 +1403,11 @@ h4 { font-size: 1.125rem; }
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--bg-primary) 0%, var(--primary-50) 50%, var(--bg-primary) 100%);
+  background-color: var(--bg-primary);
+  background-image: 
+    radial-gradient(circle at 15% 50%, rgba(249, 115, 22, 0.12), transparent 40%),
+    radial-gradient(circle at 85% 30%, rgba(249, 115, 22, 0.12), transparent 40%),
+    radial-gradient(circle at 50% 80%, rgba(249, 115, 22, 0.1), transparent 50%);
   position: relative;
   overflow: hidden;
 }
@@ -1409,23 +1415,11 @@ h4 { font-size: 1.125rem; }
 .hero::before {
   content: '';
   position: absolute;
-  top: -50%;
-  right: -20%;
-  width: 600px;
-  height: 600px;
-  background: radial-gradient(circle, rgba(249, 115, 22, 0.08) 0%, transparent 70%);
-  border-radius: 50%;
-}
-
-.hero::after {
-  content: '';
-  position: absolute;
-  bottom: -30%;
-  left: -10%;
-  width: 400px;
-  height: 400px;
-  background: radial-gradient(circle, rgba(244, 63, 94, 0.06) 0%, transparent 70%);
-  border-radius: 50%;
+  inset: 0;
+  background-image: radial-gradient(var(--border-medium) 1px, transparent 1px);
+  background-size: 32px 32px;
+  opacity: 0.4;
+  pointer-events: none;
 }
 
 .hero-content {
@@ -1577,7 +1571,21 @@ h4 { font-size: 1.125rem; }
   align-items: center;
   justify-content: center;
   padding: 2rem;
-  background: linear-gradient(135deg, var(--bg-primary), var(--primary-50));
+  background-color: var(--bg-primary);
+  background-image: 
+    radial-gradient(circle at top left, rgba(249, 115, 22, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at bottom right, rgba(234, 88, 12, 0.12) 0%, transparent 40%);
+  position: relative;
+}
+
+.auth-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--border-medium) 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: 0.4;
+  pointer-events: none;
 }
 
 .auth-card {
@@ -1585,8 +1593,11 @@ h4 { font-size: 1.125rem; }
   max-width: 440px;
   background: var(--bg-secondary);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-xl);
+  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.3);
   overflow: hidden;
+  position: relative;
+  z-index: 1;
+  border: 1px solid var(--border-light);
 }
 
 .auth-header {

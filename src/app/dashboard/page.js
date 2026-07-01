@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { formatPrice, formatDate, isSubscriptionActive } from '@/lib/utils';
+import { Package, Clock, CookingPot, CircleDollarSign, CheckCircle, AlertTriangle } from 'lucide-react';
 
 export default function DashboardOverviewPage() {
   const { data: session } = useSession();
@@ -77,7 +78,7 @@ export default function DashboardOverviewPage() {
           alignItems: 'center',
           gap: '0.75rem',
         }}>
-          <span style={{ fontSize: '1.5rem' }}>⚠️</span>
+          <div style={{ color: 'var(--warning-500)' }}><AlertTriangle size={24} /></div>
           <div>
             <div style={{ fontWeight: 600, color: 'var(--warning-600)' }}>Subscription หมดอายุ</div>
             <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
@@ -90,22 +91,22 @@ export default function DashboardOverviewPage() {
       {/* Stats */}
       <div className="stats-grid">
         <div className="stat-card">
-          <div className="stat-card-icon">📦</div>
+          <div className="stat-card-icon"><Package size={24} /></div>
           <div className="stat-card-value">{stats?.todayOrders || 0}</div>
           <div className="stat-card-label">ออเดอร์วันนี้</div>
         </div>
         <div className="stat-card">
-          <div className="stat-card-icon">⏳</div>
+          <div className="stat-card-icon"><Clock size={24} /></div>
           <div className="stat-card-value">{stats?.pendingOrders || 0}</div>
           <div className="stat-card-label">รอยืนยัน</div>
         </div>
         <div className="stat-card">
-          <div className="stat-card-icon">🍳</div>
+          <div className="stat-card-icon"><CookingPot size={24} /></div>
           <div className="stat-card-value">{stats?.preparingOrders || 0}</div>
           <div className="stat-card-label">กำลังทำ</div>
         </div>
         <div className="stat-card">
-          <div className="stat-card-icon">💰</div>
+          <div className="stat-card-icon"><CircleDollarSign size={24} /></div>
           <div className="stat-card-value">{formatPrice(stats?.todayRevenue || 0)}</div>
           <div className="stat-card-label">ยอดขายวันนี้</div>
         </div>
@@ -124,8 +125,8 @@ export default function DashboardOverviewPage() {
                 }
               </p>
             </div>
-            <span className={`badge ${subActive ? 'badge-success' : 'badge-warning'}`}>
-              {subActive ? '✅ ใช้งานได้' : '⚠️ หมดอายุ'}
+            <span className={`badge ${subActive ? 'badge-success' : 'badge-warning'}`} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+              {subActive ? <><CheckCircle size={14} /> ใช้งานได้</> : <><AlertTriangle size={14} /> หมดอายุ</>}
             </span>
           </div>
         </div>

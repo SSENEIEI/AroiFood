@@ -71,12 +71,12 @@ export function generateSlug(text) {
  * สถานะออเดอร์ → ข้อความภาษาไทย
  */
 export const ORDER_STATUS = {
-  pending_payment: { label: 'รอชำระเงิน', color: '#f59e0b', icon: '💰' },
-  pending_confirm: { label: 'รอยืนยัน', color: '#3b82f6', icon: '📋' },
-  preparing: { label: 'กำลังเตรียม', color: '#8b5cf6', icon: '🍳' },
-  ready: { label: 'พร้อมรับ', color: '#10b981', icon: '✅' },
-  completed: { label: 'เสร็จสิ้น', color: '#6b7280', icon: '🎉' },
-  cancelled: { label: 'ยกเลิก', color: '#ef4444', icon: '❌' },
+  pending_payment: { label: 'รอชำระเงิน', color: '#f59e0b' },
+  pending_confirm: { label: 'รอยืนยัน', color: '#3b82f6' },
+  preparing: { label: 'กำลังเตรียม', color: '#8b5cf6' },
+  ready: { label: 'พร้อมรับ', color: '#10b981' },
+  completed: { label: 'เสร็จสิ้น', color: '#6b7280' },
+  cancelled: { label: 'ยกเลิก', color: '#ef4444' },
 };
 
 /**

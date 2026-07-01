@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useState } from 'react';
 import AuthProvider from '@/components/AuthProvider';
+import { LayoutDashboard, ClipboardList, Utensils, Settings, CreditCard, Store, User, LogOut, Menu } from 'lucide-react';
 
 function DashboardLayoutInner({ children }) {
   const { data: session } = useSession();
@@ -12,11 +13,11 @@ function DashboardLayoutInner({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const links = [
-    { href: '/dashboard', label: 'ภาพรวม', icon: '📊' },
-    { href: '/dashboard/orders', label: 'จัดการออเดอร์', icon: '📋' },
-    { href: '/dashboard/menu', label: 'จัดการเมนู', icon: '🍽️' },
-    { href: '/dashboard/settings', label: 'ตั้งค่าร้าน', icon: '⚙️' },
-    { href: '/dashboard/subscription', label: 'สมาชิก', icon: '💳' },
+    { href: '/dashboard', label: 'ภาพรวม', icon: <LayoutDashboard size={20} /> },
+    { href: '/dashboard/orders', label: 'จัดการออเดอร์', icon: <ClipboardList size={20} /> },
+    { href: '/dashboard/menu', label: 'จัดการเมนู', icon: <Utensils size={20} /> },
+    { href: '/dashboard/settings', label: 'ตั้งค่าร้าน', icon: <Settings size={20} /> },
+    { href: '/dashboard/subscription', label: 'สมาชิก', icon: <CreditCard size={20} /> },
   ];
 
   return (
@@ -30,15 +31,17 @@ function DashboardLayoutInner({ children }) {
       {/* Sidebar */}
       <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
         <div className="sidebar-header">
-          <Link href="/" className="navbar-brand" style={{ fontSize: '1.125rem' }}>
-            🍜 <span>AroiFood</span>
+          <Link href="/" className="navbar-brand" style={{ fontSize: '1.125rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Store size={24} /> <span>AroiFood</span>
           </Link>
         </div>
 
         {session?.user && (
           <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border-light)' }}>
             <div className="sidebar-shop-name">{session.user.shopName || 'ร้านค้า'}</div>
-            <div className="sidebar-shop-role">👤 {session.user.name}</div>
+            <div className="sidebar-shop-role" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+              <User size={14} /> {session.user.name}
+            </div>
           </div>
         )}
 
@@ -59,9 +62,10 @@ function DashboardLayoutInner({ children }) {
         <div className="sidebar-footer">
           <button
             className="btn btn-ghost btn-sm btn-full"
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
             onClick={() => signOut({ callbackUrl: '/login' })}
           >
-            🚪 ออกจากระบบ
+            <LogOut size={16} /> ออกจากระบบ
           </button>
         </div>
       </aside>
@@ -77,9 +81,10 @@ function DashboardLayoutInner({ children }) {
         }}>
           <button
             className="mobile-menu-btn"
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
             onClick={() => setSidebarOpen(true)}
           >
-            ☰
+            <Menu size={24} />
           </button>
           <h2 style={{ fontSize: '1.25rem', flex: 1 }}>
             {links.find(l => l.href === pathname)?.label || 'Dashboard'}

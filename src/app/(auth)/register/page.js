@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { Store, XCircle } from 'lucide-react';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -79,8 +80,8 @@ export default function RegisterPage() {
     <div className="auth-page">
       <div className="auth-card animate-slideUp">
         <div className="auth-header">
-          <Link href="/" className="navbar-brand" style={{ justifyContent: 'center' }}>
-            🍜 <span>AroiFood</span>
+          <Link href="/" className="navbar-brand" style={{ justifyContent: 'center', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Store size={24} /> <span>AroiFood</span>
           </Link>
           <h1>เปิดร้านกับ AroiFood</h1>
           <p>สมัครสมาชิกและเริ่มรับออเดอร์ได้ทันที</p>
@@ -118,7 +119,7 @@ export default function RegisterPage() {
               fontSize: '0.875rem',
               marginBottom: '1rem',
             }}>
-              ❌ {error}
+              <XCircle size={16} style={{ display: 'inline', marginBottom: '-3px', marginRight: '0.25rem' }} /> {error}
             </div>
           )}
 
@@ -259,7 +260,7 @@ export default function RegisterPage() {
                   {loading ? (
                     <><span className="spinner spinner-sm" /> กำลังสมัคร...</>
                   ) : (
-                    '🏪 เปิดร้านเลย'
+                    <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}><Store size={20} /> เปิดร้านเลย</span>
                   )}
                 </button>
               </div>

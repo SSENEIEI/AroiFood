@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { formatPrice } from '@/lib/utils';
+import { ClipboardList, CreditCard, Store, AlertTriangle, Paperclip, Camera, CheckCircle, FileText } from 'lucide-react';
 
 export default function CheckoutPage() {
   const params = useParams();
@@ -141,8 +142,8 @@ export default function CheckoutPage() {
         gap: '0.75rem',
       }}>
         <button className="btn btn-ghost btn-icon" onClick={() => router.back()}>←</button>
-        <h2 style={{ fontSize: '1.125rem' }}>
-          {step === 1 ? '📋 ยืนยันรายการ' : '💳 ชำระเงิน'}
+        <h2 style={{ fontSize: '1.125rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          {step === 1 ? <><ClipboardList size={20} /> ยืนยันรายการ</> : <><CreditCard size={20} /> ชำระเงิน</>}
         </h2>
       </div>
 
@@ -164,7 +165,7 @@ export default function CheckoutPage() {
         {step === 1 && (
           <div className="animate-fadeIn">
             <div className="card" style={{ marginBottom: '1rem' }}>
-              <div className="card-header">🍜 {cartData.shopName}</div>
+              <div className="card-header" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Store size={20} /> {cartData.shopName}</div>
               <div className="card-body">
                 <ul className="order-items-list">
                   {cartData.items.map((item, i) => (
@@ -172,8 +173,8 @@ export default function CheckoutPage() {
                       <span>
                         {item.menuName} x{item.quantity}
                         {item.specialInstructions && (
-                          <span style={{ display: 'block', fontSize: '0.75rem', color: 'var(--primary-500)' }}>
-                            📝 {item.specialInstructions}
+                          <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.75rem', color: 'var(--primary-500)', marginTop: '0.25rem' }}>
+                            <FileText size={12} /> {item.specialInstructions}
                           </span>
                         )}
                       </span>
@@ -218,11 +219,12 @@ export default function CheckoutPage() {
               className="btn btn-primary btn-lg btn-full"
               onClick={handleCreateOrder}
               disabled={loading}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
             >
               {loading ? (
                 <><span className="spinner spinner-sm" /> กำลังสร้างออเดอร์...</>
               ) : (
-                `💳 ชำระเงิน ${formatPrice(cartData.totalAmount)}`
+                <><CreditCard size={20} /> ชำระเงิน {formatPrice(cartData.totalAmount)}</>
               )}
             </button>
           </div>
@@ -244,8 +246,8 @@ export default function CheckoutPage() {
                   style={{ width: '250px', height: '250px', margin: '0 auto' }}
                 />
               ) : (
-                <div style={{ padding: '2rem', color: 'var(--text-tertiary)' }}>
-                  ⚠️ ร้านค้ายังไม่ได้ตั้งค่า PromptPay<br />
+                <div style={{ padding: '2rem', color: 'var(--warning-600)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
+                  <AlertTriangle size={32} /><br />ร้านค้ายังไม่ได้ตั้งค่า PromptPay<br />
                   กรุณาโอนเงินตามยอดด้านล่าง
                 </div>
               )}
@@ -263,18 +265,18 @@ export default function CheckoutPage() {
             {/* Upload Slip */}
             <div className="card" style={{ marginBottom: '1rem' }}>
               <div className="card-body">
-                <h4 style={{ marginBottom: '0.75rem' }}>📎 แนบสลิปการโอน</h4>
+                <h4 style={{ marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Paperclip size={20} /> แนบสลิปการโอน</h4>
 
                 <label className="slip-upload" htmlFor="slip-input">
                   {slipPreview ? (
                     <img src={slipPreview} alt="สลิป" className="slip-preview" />
                   ) : (
-                    <>
-                      <div className="slip-upload-icon">📷</div>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
+                      <Camera size={32} color="var(--text-tertiary)" />
                       <div className="slip-upload-text">
                         แตะเพื่อถ่ายรูปหรือเลือกสลิป
                       </div>
-                    </>
+                    </div>
                   )}
                   <input
                     id="slip-input"
@@ -292,11 +294,12 @@ export default function CheckoutPage() {
               className="btn btn-success btn-lg btn-full"
               onClick={handleUploadSlip}
               disabled={loading || !slipFile}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
             >
               {loading ? (
                 <><span className="spinner spinner-sm" /> กำลังส่ง...</>
               ) : (
-                '✅ ส่งสลิปและเข้าคิว'
+                <><CheckCircle size={20} /> ส่งสลิปและเข้าคิว</>
               )}
             </button>
           </div>

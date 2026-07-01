@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Store, Rocket, Smartphone, CreditCard, Ticket, LayoutDashboard, UserPlus, QrCode, ChefHat } from 'lucide-react';
 
 export default function HomePage() {
   return (
@@ -6,8 +7,8 @@ export default function HomePage() {
       {/* Navbar */}
       <nav className="navbar">
         <div className="navbar-inner">
-          <Link href="/" className="navbar-brand">
-            🍜 <span>AroiFood</span>
+          <Link href="/" className="navbar-brand" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Store size={24} /> <span>AroiFood</span>
           </Link>
           <div className="navbar-links">
             <Link href="/login" className="btn btn-ghost btn-sm">
@@ -23,8 +24,8 @@ export default function HomePage() {
       {/* Hero Section */}
       <section className="hero">
         <div className="hero-content animate-fadeIn">
-          <div className="hero-badge">
-            🚀 เริ่มต้นเพียง 50 บาท/เดือน
+          <div className="hero-badge" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
+            <Rocket size={16} /> เริ่มต้นเพียง 50 บาท/เดือน
           </div>
           <h1>
             ระบบสั่งอาหาร<br />
@@ -36,8 +37,8 @@ export default function HomePage() {
             ได้คิวทันที ไม่ต้องรอยืนต่อแถว ร้านค้าจัดการง่ายผ่าน Dashboard
           </p>
           <div className="hero-buttons">
-            <Link href="/register" className="btn btn-primary btn-lg">
-              🏪 เปิดร้านเลย
+            <Link href="/register" className="btn btn-primary btn-lg" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <Store size={20} /> เปิดร้านเลย
             </Link>
             <Link href="/login" className="btn btn-secondary btn-lg">
               เข้าสู่ระบบ
@@ -47,28 +48,28 @@ export default function HomePage() {
           {/* Features */}
           <div className="hero-features">
             <div className="hero-feature-card animate-slideUp stagger-1">
-              <div className="hero-feature-icon">📱</div>
+              <div className="hero-feature-icon"><Smartphone size={32} /></div>
               <div className="hero-feature-title">สแกน QR สั่งอาหาร</div>
               <div className="hero-feature-text">
                 ลูกค้าสแกน QR Code หน้าร้าน เลือกเมนู สั่งอาหารได้ทันที ไม่ต้องโหลดแอป
               </div>
             </div>
             <div className="hero-feature-card animate-slideUp stagger-2">
-              <div className="hero-feature-icon">💳</div>
+              <div className="hero-feature-icon"><CreditCard size={32} /></div>
               <div className="hero-feature-title">จ่ายผ่าน PromptPay</div>
               <div className="hero-feature-text">
                 สร้าง QR Code พร้อมเพย์อัตโนมัติ ล็อกยอดเงินเป๊ะ เงินเข้าบัญชีร้านโดยตรง
               </div>
             </div>
             <div className="hero-feature-card animate-slideUp stagger-3">
-              <div className="hero-feature-icon">🎫</div>
+              <div className="hero-feature-icon"><Ticket size={32} /></div>
               <div className="hero-feature-title">รับคิวอัตโนมัติ</div>
               <div className="hero-feature-text">
                 หลังจ่ายเงินและยืนยัน ลูกค้าได้หมายเลขคิว ติดตามสถานะแบบ Real-time
               </div>
             </div>
             <div className="hero-feature-card animate-slideUp stagger-4">
-              <div className="hero-feature-icon">📊</div>
+              <div className="hero-feature-icon"><LayoutDashboard size={32} /></div>
               <div className="hero-feature-title">Dashboard ร้านค้า</div>
               <div className="hero-feature-text">
                 ดูออเดอร์แบบ Real-time จัดการเมนู ดูสลิป ยืนยันออเดอร์ ใช้ง่ายบน Tablet
@@ -114,7 +115,7 @@ export default function HomePage() {
           </p>
           <div className="hero-features">
             <div className="hero-feature-card">
-              <div className="hero-feature-icon">1️⃣</div>
+              <div className="hero-feature-icon"><UserPlus size={32} /></div>
               <div className="hero-feature-title">สมัครและเปิดร้าน</div>
               <div className="hero-feature-text">
                 สมัครสมาชิก กรอกข้อมูลร้าน เบอร์ PromptPay
@@ -122,7 +123,7 @@ export default function HomePage() {
               </div>
             </div>
             <div className="hero-feature-card">
-              <div className="hero-feature-icon">2️⃣</div>
+              <div className="hero-feature-icon"><QrCode size={32} /></div>
               <div className="hero-feature-title">แปะ QR Code หน้าร้าน</div>
               <div className="hero-feature-text">
                 ดาวน์โหลด QR Code จากระบบ
@@ -130,7 +131,7 @@ export default function HomePage() {
               </div>
             </div>
             <div className="hero-feature-card">
-              <div className="hero-feature-icon">3️⃣</div>
+              <div className="hero-feature-icon"><ChefHat size={32} /></div>
               <div className="hero-feature-title">รับออเดอร์ จัดอาหาร</div>
               <div className="hero-feature-text">
                 เปิด Dashboard ทิ้งไว้ ออเดอร์เด้งมาเอง
@@ -149,7 +150,7 @@ export default function HomePage() {
         color: 'var(--text-tertiary)',
         fontSize: '0.875rem',
       }}>
-        <p>🍜 AroiFood — ระบบสั่งอาหารและจัดการคิวอัจฉริยะ</p>
+        <p style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}><Store size={16} /> AroiFood — ระบบสั่งอาหารและจัดการคิวอัจฉริยะ</p>
         <p style={{ marginTop: '0.5rem' }}>© {new Date().getFullYear()} AroiFood. All rights reserved.</p>
       </footer>
     </>

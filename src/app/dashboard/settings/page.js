@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { QRCodeSVG } from 'qrcode.react';
+import Swal from 'sweetalert2';
 
 export default function DashboardSettingsPage() {
   const { data: session } = useSession();
@@ -58,13 +59,32 @@ export default function DashboardSettingsPage() {
       });
       
       if (res.ok) {
-        alert('บันทึกการตั้งค่าสำเร็จ');
+        Swal.fire({
+          icon: 'success',
+          title: 'สำเร็จ',
+          text: 'บันทึกการตั้งค่าสำเร็จ',
+          timer: 1500,
+          showConfirmButton: false,
+        });
       } else {
-        const err = await res.json();
-        alert(err.error || 'เกิดข้อผิดพลาด');
+        let err;
+        try {
+          err = await res.json();
+        } catch(e) {
+          err = { error: 'เซิร์ฟเวอร์ไม่ตอบสนองรูปแบบที่ถูกต้อง' };
+        }
+        Swal.fire({
+          icon: 'error',
+          title: 'พบข้อผิดพลาด',
+          text: err.error || 'เกิดข้อผิดพลาด',
+        });
       }
     } catch (err) {
-      alert('เกิดข้อผิดพลาด');
+      Swal.fire({
+        icon: 'error',
+        title: 'พบข้อผิดพลาด',
+        text: 'เกิดข้อผิดพลาดในการเชื่อมต่อ',
+      });
     } finally {
       setSaving(false);
     }

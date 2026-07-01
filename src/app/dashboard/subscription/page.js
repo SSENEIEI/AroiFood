@@ -21,7 +21,7 @@ export default function DashboardSubscriptionPage() {
 
   async function fetchSub() {
     try {
-      const res = await fetch('/api/subscription');
+      const res = await fetch('/api/subscription', { cache: 'no-store' });
       const d = await res.json();
       if (d.data) {
         setData(d.data);
@@ -39,7 +39,7 @@ export default function DashboardSubscriptionPage() {
 
   async function fetchQR(id) {
     try {
-      const res = await fetch(`/api/qr/promptpay?id=${id}&amount=50`);
+      const res = await fetch(`/api/qr/promptpay?id=${id}&amount=50`, { cache: 'no-store' });
       const d = await res.json();
       if (d.data && d.data.qrDataUrl) {
         setQrCode(d.data.qrDataUrl);
@@ -72,9 +72,14 @@ export default function DashboardSubscriptionPage() {
         method: 'POST',
         body: formData,
       });
-      const uploadData = await uploadRes.json();
+      let uploadData;
+      try {
+        uploadData = await uploadRes.json();
+      } catch (e) {
+        throw new Error('อัปโหลดล้มเหลว (เซิร์ฟเวอร์ตอบกลับผิดพลาด)');
+      }
       
-      if (!uploadRes.ok) throw new Error(uploadData.error);
+      if (!uploadRes.ok) throw new Error(uploadData.error || 'Upload error');
 
       // 2. Submit Transaction
       const res = await fetch('/api/subscription', {
@@ -84,7 +89,7 @@ export default function DashboardSubscriptionPage() {
       });
 
       if (res.ok) {
-        Swal.fire({
+        await Swal.fire({
           icon: 'success',
           title: 'สำเร็จ',
           text: 'ส่งหลักฐานสำเร็จ กรุณารอผู้ดูแลระบบตรวจสอบ',
@@ -94,15 +99,20 @@ export default function DashboardSubscriptionPage() {
         setSlipPreview('');
         fetchSub();
       } else {
-        const err = await res.json();
-        Swal.fire({
+        let err;
+        try {
+          err = await res.json();
+        } catch(e) {
+          err = { error: 'เซิร์ฟเวอร์ไม่ตอบสนองรูปแบบที่ถูกต้อง (อาจจะฐานข้อมูลล่ม)' };
+        }
+        await Swal.fire({
           icon: 'error',
           title: 'พบข้อผิดพลาด',
-          text: err.error,
+          text: err.error || 'เกิดข้อผิดพลาด',
         });
       }
     } catch (err) {
-      Swal.fire({
+      await Swal.fire({
         icon: 'error',
         title: 'พบข้อผิดพลาด',
         text: err.message || 'เกิดข้อผิดพลาด',

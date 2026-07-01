@@ -23,7 +23,8 @@ export async function middleware(request) {
     pathname === '/register' ||
     pathname.startsWith('/_next') ||
     pathname.startsWith('/uploads') ||
-    pathname === '/favicon.ico'
+    pathname === '/favicon.ico' ||
+    pathname === '/Logo.png'
   ) {
     return NextResponse.next();
   }
@@ -62,6 +63,6 @@ export async function middleware(request) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|uploads).*)',
+    '/((?!_next/static|_next/image|favicon.ico|Logo.png|uploads).*)',
   ],
 };

@@ -166,6 +166,20 @@ export async function initDatabase() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
 
+    // ตาราง support_messages (แชทติดต่อแอดมิน)
+    await connection.execute(`
+      CREATE TABLE IF NOT EXISTS support_messages (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        shop_id INT NOT NULL,
+        sender ENUM('shop', 'admin') NOT NULL,
+        message TEXT NOT NULL,
+        is_read BOOLEAN DEFAULT false,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_shop_id (shop_id),
+        FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
     // สร้าง Admin account ถ้ายังไม่มี
     const adminEmail = process.env.ADMIN_EMAIL || 'admin@aroifood.com';
     const adminPassword = process.env.ADMIN_PASSWORD || 'admin123456';

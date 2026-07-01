@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Store, XCircle } from 'lucide-react';
 import Swal from 'sweetalert2';
 
@@ -85,8 +86,8 @@ export default function RegisterPage() {
     <div className="auth-page">
       <div className="auth-card animate-slideUp">
         <div className="auth-header">
-          <Link href="/" className="navbar-brand" style={{ justifyContent: 'center', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Store size={24} /> <span>AroiFood</span>
+          <Link href="/" className="navbar-brand" style={{ justifyContent: 'center', display: 'flex', alignItems: 'center' }}>
+            <img src="/Logo.png" alt="AroiFood Logo" style={{ height: '80px', width: 'auto' }} />
           </Link>
           <h1>เปิดร้านกับ AroiFood</h1>
           <p>สมัครสมาชิกและเริ่มรับออเดอร์ได้ทันที</p>

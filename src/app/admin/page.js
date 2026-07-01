@@ -1,14 +1,86 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { formatPrice, formatDate } from '@/lib/utils';
-import { Store, CheckCircle, CircleDollarSign, Clock } from 'lucide-react';
+import { Store, CheckCircle, CircleDollarSign, Clock, MessageCircle, Send, X } from 'lucide-react';
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState(null);
   const [shops, setShops] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedSlip, setSelectedSlip] = useState(null);
+
+  const [supportShops, setSupportShops] = useState([]);
+  const [selectedChatShop, setSelectedChatShop] = useState(null);
+  const [chatMessages, setChatMessages] = useState([]);
+  const [newChatMessage, setNewChatMessage] = useState('');
+  const chatMessagesEndRef = useRef(null);
+
+  // Poll support shops
+  useEffect(() => {
+    const interval = setInterval(fetchSupportShops, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Poll chat messages if a shop is selected
+  useEffect(() => {
+    if (!selectedChatShop) return;
+    const interval = setInterval(() => fetchChatMessages(selectedChatShop.id), 5000);
+    return () => clearInterval(interval);
+  }, [selectedChatShop]);
+
+  // Scroll to bottom when new messages arrive
+  useEffect(() => {
+    if (chatMessagesEndRef.current) {
+      chatMessagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [chatMessages]);
+
+  const fetchSupportShops = async () => {
+    try {
+      const res = await fetch('/api/support');
+      const data = await res.json();
+      if (data.data) setSupportShops(data.data);
+    } catch (err) {}
+  };
+
+  const fetchChatMessages = async (shopId) => {
+    try {
+      const res = await fetch(`/api/support?shopId=${shopId}`);
+      const data = await res.json();
+      if (data.data) setChatMessages(data.data);
+    } catch (err) {}
+  };
+
+  const openChat = (shop) => {
+    setSelectedChatShop(shop);
+    fetchChatMessages(shop.id);
+  };
+
+  const handleSendChat = async (e) => {
+    e.preventDefault();
+    if (!newChatMessage.trim() || !selectedChatShop) return;
+
+    const tempMsg = {
+      id: Date.now(),
+      sender: 'admin',
+      message: newChatMessage,
+      created_at: new Date().toISOString()
+    };
+    
+    setChatMessages(prev => [...prev, tempMsg]);
+    setNewChatMessage('');
+
+    try {
+      await fetch('/api/support', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: tempMsg.message, shopId: selectedChatShop.id }),
+      });
+      await fetchChatMessages(selectedChatShop.id);
+      await fetchSupportShops();
+    } catch (error) {}
+  };
 
   useEffect(() => {
     fetchData();
@@ -18,7 +90,8 @@ export default function AdminDashboardPage() {
     try {
       const [statsRes, shopsRes] = await Promise.all([
         fetch('/api/admin/stats'),
-        fetch('/api/admin/shops')
+        fetch('/api/admin/shops'),
+        fetchSupportShops()
       ]);
       const statsData = await statsRes.json();
       const shopsData = await shopsRes.json();
@@ -131,6 +204,50 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
+        {/* Support Chats */}
+        <div className="card" style={{ gridColumn: '1 / -1' }}>
+          <div className="card-header">ข้อความติดต่อจากร้านค้า</div>
+          <div className="table-container bg-white">
+            <table className="table" style={{ fontSize: '0.875rem' }}>
+              <thead>
+                <tr>
+                  <th>ร้านค้า</th>
+                  <th>ข้อความใหม่</th>
+                  <th>อัปเดตล่าสุด</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody>
+                {supportShops?.map(shop => (
+                  <tr key={shop.id}>
+                    <td style={{ fontWeight: 600 }}>{shop.name}</td>
+                    <td>
+                      {shop.unread_count > 0 ? (
+                        <span className="badge badge-danger">{shop.unread_count} ข้อความใหม่</span>
+                      ) : (
+                        <span style={{ color: 'var(--text-tertiary)' }}>ไม่มีข้อความใหม่</span>
+                      )}
+                    </td>
+                    <td>{shop.last_message_time ? formatDate(shop.last_message_time) : '-'}</td>
+                    <td>
+                      <button className="btn btn-primary btn-sm" onClick={() => openChat(shop)}>
+                        <MessageCircle size={16} style={{ marginRight: '0.25rem' }} /> ตอบกลับ
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {supportShops?.length === 0 && (
+                  <tr>
+                    <td colSpan="4" style={{ textAlign: 'center', color: 'var(--text-tertiary)', padding: '2rem' }}>
+                      ยังไม่มีข้อความติดต่อ
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         {/* Shops Management */}
         <div className="card">
           <div className="card-header">จัดการร้านค้า</div>
@@ -202,6 +319,117 @@ export default function AdminDashboardPage() {
             <div className="modal-body" style={{ textAlign: 'center' }}>
               <img src={selectedSlip} alt="Slip" style={{ maxHeight: '60vh', margin: '0 auto', borderRadius: 'var(--radius-sm)' }} />
             </div>
+          </div>
+        </>
+      )}
+      {/* Chat Modal */}
+      {selectedChatShop && (
+        <>
+          <div className="modal-backdrop" onClick={() => setSelectedChatShop(null)} style={{ zIndex: 9999 }} />
+          <div style={{
+            position: 'fixed',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: '400px',
+            height: '500px',
+            backgroundColor: 'var(--bg-secondary)',
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: 'var(--shadow-xl)',
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+            zIndex: 10000,
+            border: '1px solid var(--border-light)'
+          }}>
+            {/* Header */}
+            <div style={{
+              padding: '1rem',
+              background: 'var(--primary-600)',
+              color: 'white',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <Store size={20} />
+                <span style={{ fontWeight: 600 }}>คุยกับร้าน: {selectedChatShop.name}</span>
+              </div>
+              <button 
+                onClick={() => setSelectedChatShop(null)}
+                style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer' }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Messages Area */}
+            <div style={{
+              flex: 1,
+              padding: '1rem',
+              overflowY: 'auto',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '0.75rem',
+              background: 'var(--bg-primary)'
+            }}>
+              {chatMessages.map((msg) => (
+                <div key={msg.id} style={{
+                  alignSelf: msg.sender === 'admin' ? 'flex-end' : 'flex-start',
+                  maxWidth: '80%',
+                  display: 'flex',
+                  flexDirection: 'column'
+                }}>
+                  <div style={{
+                    background: msg.sender === 'admin' ? 'var(--primary-500)' : 'var(--bg-tertiary)',
+                    color: msg.sender === 'admin' ? 'white' : 'var(--text-primary)',
+                    padding: '0.5rem 0.75rem',
+                    borderRadius: 'var(--radius-md)',
+                    borderBottomRightRadius: msg.sender === 'admin' ? '0' : 'var(--radius-md)',
+                    borderBottomLeftRadius: msg.sender === 'admin' ? 'var(--radius-md)' : '0',
+                    fontSize: '0.9375rem',
+                    wordBreak: 'break-word'
+                  }}>
+                    {msg.message}
+                  </div>
+                  <span style={{ 
+                    fontSize: '0.7rem', 
+                    color: 'var(--text-tertiary)', 
+                    marginTop: '0.25rem',
+                    alignSelf: msg.sender === 'admin' ? 'flex-end' : 'flex-start'
+                  }}>
+                    {new Date(msg.created_at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                </div>
+              ))}
+              <div ref={chatMessagesEndRef} />
+            </div>
+
+            {/* Input Area */}
+            <form onSubmit={handleSendChat} style={{
+              padding: '0.75rem',
+              borderTop: '1px solid var(--border-light)',
+              display: 'flex',
+              gap: '0.5rem',
+              background: 'var(--bg-secondary)'
+            }}>
+              <input
+                type="text"
+                value={newChatMessage}
+                onChange={(e) => setNewChatMessage(e.target.value)}
+                placeholder="พิมพ์ข้อความตอบกลับ..."
+                className="form-input"
+                style={{ flex: 1, marginBottom: 0 }}
+              />
+              <button 
+                type="submit" 
+                className="btn btn-primary btn-icon"
+                disabled={!newChatMessage.trim()}
+                style={{ borderRadius: 'var(--radius-md)' }}
+              >
+                <Send size={18} />
+              </button>
+            </form>
           </div>
         </>
       )}

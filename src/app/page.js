@@ -1,160 +1,184 @@
 import Link from 'next/link';
-import { Store, Rocket, Smartphone, CreditCard, Ticket, LayoutDashboard, UserPlus, QrCode, ChefHat } from 'lucide-react';
+import Image from 'next/image';
+import { Store, Rocket, Smartphone, CreditCard, Ticket, LayoutDashboard, UserPlus, QrCode, ChefHat, CheckCircle2, ArrowRight } from 'lucide-react';
 
 export default function HomePage() {
   return (
     <>
       {/* Navbar */}
-      <nav className="navbar">
-        <div className="navbar-inner">
-          <Link href="/" className="navbar-brand" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Store size={24} /> <span>AroiFood</span>
+      <nav className="navbar" style={{ padding: '0 1.5rem' }}>
+        <div className="navbar-inner" style={{ maxWidth: '1200px', margin: '0 auto', height: '80px' }}>
+          <Link href="/" className="navbar-brand" style={{ display: 'flex', alignItems: 'center' }}>
+            <img src="/Logo.png" alt="AroiFood Logo" style={{ height: '60px', width: 'auto' }} />
           </Link>
           <div className="navbar-links">
-            <Link href="/login" className="btn btn-ghost btn-sm">
+            <Link href="/login" className="btn btn-ghost btn-sm" style={{ fontWeight: 600 }}>
               เข้าสู่ระบบ
             </Link>
-            <Link href="/register" className="btn btn-primary btn-sm">
-              เปิดร้าน
+            <Link href="/register" className="btn btn-primary btn-sm" style={{ fontWeight: 600 }}>
+              ทดลองเปิดร้านฟรี
             </Link>
           </div>
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className="hero">
-        <div className="hero-content animate-fadeIn">
-          <div className="hero-badge" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
-            <Rocket size={16} /> เริ่มต้นเพียง 50 บาท/เดือน
+      {/* Premium Hero Section */}
+      <section className="hero-premium">
+        <div className="hero-premium-content animate-fadeIn">
+          <div className="hero-badge" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', background: 'var(--primary-50)', color: 'var(--primary-600)', padding: '0.5rem 1rem', borderRadius: 'var(--radius-full)', fontSize: '0.875rem', fontWeight: 600, marginBottom: '1.5rem', border: '1px solid var(--primary-200)' }}>
+            <Rocket size={16} /> ยกระดับร้านอาหารของคุณสู่อนาคต
           </div>
           <h1>
-            ระบบสั่งอาหาร<br />
-            <span className="text-gradient">& จัดการคิวอัจฉริยะ</span>
+            ระบบสั่งอาหารและจัดการคิว<br />
+            <span className="text-gradient">อัจฉริยะแบบครบวงจร</span>
           </h1>
-          <p className="hero-subtitle">
-            ลูกค้าสแกน QR Code สั่งอาหาร จ่ายเงินผ่าน PromptPay
-            <br />
-            ได้คิวทันที ไม่ต้องรอยืนต่อแถว ร้านค้าจัดการง่ายผ่าน Dashboard
+          <p className="hero-premium-subtitle">
+            เปลี่ยนสมาร์ทโฟนของลูกค้าให้เป็นเมนูและจุดชำระเงิน ลดความวุ่นวายหน้าร้าน 
+            บอกลาการต่อคิวที่แสนน่าเบื่อ ด้วยระบบจัดการร้านอาหารที่ใช้งานง่ายที่สุด
           </p>
-          <div className="hero-buttons">
-            <Link href="/register" className="btn btn-primary btn-lg" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Store size={20} /> เปิดร้านเลย
+          <div className="hero-buttons" style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
+            <Link href="/register" className="btn btn-primary btn-lg" style={{ fontSize: '1.125rem' }}>
+              เริ่มต้นใช้งานฟรี 7 วัน <ArrowRight size={20} />
             </Link>
-            <div style={{ width: '100%', fontSize: '0.875rem', color: 'var(--text-secondary)', marginTop: '-0.5rem', marginBottom: '1rem' }}>
-              ทดลองใช้ฟรี 7 วัน ไม่มีข้อผูกมัด
-            </div>
-            <Link href="/login" className="btn btn-secondary btn-lg">
-              เข้าสู่ระบบ
+            <Link href="/#how-it-works" className="btn btn-secondary btn-lg" style={{ fontSize: '1.125rem' }}>
+              ดูวิธีการทำงาน
             </Link>
           </div>
+          <div style={{ color: 'var(--text-tertiary)', fontSize: '0.875rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}><CheckCircle2 size={16} color="var(--success-500)" /> ไม่ต้องติดตั้งแอป</span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}><CheckCircle2 size={16} color="var(--success-500)" /> เงินเข้าบัญชีโดยตรง</span>
+          </div>
+        </div>
+      </section>
 
-          {/* Features */}
-          <div className="hero-features">
-            <div className="hero-feature-card animate-slideUp stagger-1">
-              <div className="hero-feature-icon"><Smartphone size={32} /></div>
-              <div className="hero-feature-title">สแกน QR สั่งอาหาร</div>
-              <div className="hero-feature-text">
-                ลูกค้าสแกน QR Code หน้าร้าน เลือกเมนู สั่งอาหารได้ทันที ไม่ต้องโหลดแอป
-              </div>
+      {/* 3D Mockup Section */}
+      <section style={{ background: 'var(--bg-secondary)', paddingBottom: '4rem' }}>
+        <div className="mockup-container animate-slideUp" style={{ animationDelay: '0.2s' }}>
+          <div className="mockup-image-wrapper">
+            <img src="/mockup.png" alt="AroiFood Dashboard Mockup" className="mockup-image" />
+          </div>
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section style={{ padding: '6rem 0' }}>
+        <div className="container">
+          <div className="text-center mb-xl">
+            <h2 style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>ฟีเจอร์ที่ออกแบบมาเพื่อร้านคุณ</h2>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '1.125rem', maxWidth: '600px', margin: '0 auto' }}>
+              ครอบคลุมทุกการจัดการในร้านอาหาร ตั้งแต่ลูกค้านั่งโต๊ะจนถึงเดินออกจากร้าน
+            </p>
+          </div>
+
+          <div className="grid grid-2 gap-lg" style={{ maxWidth: '1000px', margin: '0 auto' }}>
+            <div className="feature-card-premium">
+              <div className="feature-icon-wrapper"><Smartphone size={28} /></div>
+              <h3>สแกน QR สั่งอาหารทันที</h3>
+              <p>ลูกค้าสแกน QR Code ที่โต๊ะหรือหน้าร้าน เพื่อดูเมนูสวยงามและกดสั่งอาหารได้ด้วยตัวเอง โดยไม่ต้องโหลดแอปพลิเคชันใดๆ ลดภาระพนักงานรับออเดอร์</p>
             </div>
-            <div className="hero-feature-card animate-slideUp stagger-2">
-              <div className="hero-feature-icon"><CreditCard size={32} /></div>
-              <div className="hero-feature-title">จ่ายผ่าน PromptPay</div>
-              <div className="hero-feature-text">
-                สร้าง QR Code พร้อมเพย์อัตโนมัติ ล็อกยอดเงินเป๊ะ เงินเข้าบัญชีร้านโดยตรง
-              </div>
+            
+            <div className="feature-card-premium">
+              <div className="feature-icon-wrapper"><CreditCard size={28} /></div>
+              <h3>ชำระเงินผ่าน PromptPay อัตโนมัติ</h3>
+              <p>ระบบสร้าง QR Code พร้อมเพย์ตามยอดบิลเป๊ะๆ ลูกค้าจ่ายปุ๊บ ระบบยืนยันสลิปให้อัตโนมัติ ป้องกันการโอนผิดหรือการโกงสลิป เงินเข้าบัญชีร้าน 100%</p>
             </div>
-            <div className="hero-feature-card animate-slideUp stagger-3">
-              <div className="hero-feature-icon"><Ticket size={32} /></div>
-              <div className="hero-feature-title">รับคิวอัตโนมัติ</div>
-              <div className="hero-feature-text">
-                หลังจ่ายเงินและยืนยัน ลูกค้าได้หมายเลขคิว ติดตามสถานะแบบ Real-time
-              </div>
+
+            <div className="feature-card-premium">
+              <div className="feature-icon-wrapper"><Ticket size={28} /></div>
+              <h3>ระบบเรียกคิวอัจฉริยะแบบ Real-time</h3>
+              <p>ลูกค้าทราบคิวของตนเองผ่านมือถือทันทีหลังสั่งอาหาร ไม่ต้องยืนออหน้าร้าน เมื่ออาหารเสร็จ ระบบจะแจ้งเตือนให้ลูกค้ามารับได้เลย</p>
             </div>
-            <div className="hero-feature-card animate-slideUp stagger-4">
-              <div className="hero-feature-icon"><LayoutDashboard size={32} /></div>
-              <div className="hero-feature-title">Dashboard ร้านค้า</div>
-              <div className="hero-feature-text">
-                ดูออเดอร์แบบ Real-time จัดการเมนู ดูสลิป ยืนยันออเดอร์ ใช้ง่ายบน Tablet
-              </div>
+
+            <div className="feature-card-premium">
+              <div className="feature-icon-wrapper"><LayoutDashboard size={28} /></div>
+              <h3>Dashboard จัดการร้านครบวงจร</h3>
+              <p>รองรับการใช้งานบน iPad, Tablet และ Computer ดูออเดอร์เรียลไทม์ จัดการเมนู ดูยอดขาย และแก้ไขข้อมูลร้านได้อย่างง่ายดาย</p>
             </div>
           </div>
         </div>
       </section>
 
       {/* Pricing Section */}
-      <section className="price-section">
+      <section style={{ padding: '6rem 0', background: 'var(--bg-secondary)' }}>
         <div className="container text-center">
-          <h2 className="mb-md">ราคาเริ่มต้นสุดคุ้ม</h2>
-          <p className="mb-xl" style={{ color: 'var(--text-secondary)' }}>
-            ไม่มีค่าธรรมเนียมต่อออเดอร์ ไม่หักเปอร์เซ็นต์จากยอดขาย
+          <h2 style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>ราคาที่ทุกคนเข้าถึงได้</h2>
+          <p className="mb-xl" style={{ color: 'var(--text-secondary)', fontSize: '1.125rem', maxWidth: '600px', margin: '0 auto' }}>
+            เราเชื่อว่าซอฟต์แวร์ที่ดีไม่จำเป็นต้องแพง ไม่มีหัก GP ไม่มีค่าธรรมเนียมแอบแฝง จ่ายราคาเดียวจบ
           </p>
-          <div className="price-card">
-            <div className="price-amount">
-              ฿50 <span className="price-period">/ เดือน</span>
+          
+          <div className="price-card-premium">
+            <div className="price-badge">คุ้มค่าที่สุด</div>
+            <h3 style={{ fontSize: '1.5rem', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>แพ็กเกจ Pro</h3>
+            <div style={{ fontSize: '4rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1, marginBottom: '2rem' }}>
+              ฿50 <span style={{ fontSize: '1.25rem', color: 'var(--text-tertiary)', fontWeight: 500 }}>/ เดือน</span>
             </div>
-            <ul className="price-features">
-              <li>อัปโหลดเมนูไม่จำกัด</li>
-              <li>รับออเดอร์ไม่จำกัด</li>
-              <li>QR Code PromptPay อัตโนมัติ</li>
-              <li>Dashboard Real-time</li>
-              <li>ระบบคิวอัจฉริยะ</li>
-              <li>รองรับ Mobile & Tablet</li>
-              <li>เงินเข้าบัญชีร้านโดยตรง 100%</li>
+            
+            <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 2.5rem 0', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={20} color="var(--success-500)" /> <span>รองรับออเดอร์ <b>ไม่จำกัดจำนวน</b></span></li>
+              <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={20} color="var(--success-500)" /> <span>เพิ่มเมนูอาหาร <b>ไม่จำกัด</b></span></li>
+              <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={20} color="var(--success-500)" /> <span>ระบบ QR Code PromptPay อัตโนมัติ</span></li>
+              <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={20} color="var(--success-500)" /> <span>Dashboard รายงานผล Real-time</span></li>
+              <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={20} color="var(--success-500)" /> <span>ระบบจัดคิว และแจ้งเตือนลูกค้า</span></li>
+              <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={20} color="var(--success-500)" /> <span>Support ให้ความช่วยเหลือ 24 ชม.</span></li>
             </ul>
-            <Link href="/register" className="btn btn-primary btn-lg btn-full">
-              เริ่มใช้งานเลย
+            
+            <Link href="/register" className="btn btn-primary btn-lg btn-full" style={{ fontSize: '1.125rem' }}>
+              สมัครสมาชิกเลย (ฟรี 7 วัน)
             </Link>
           </div>
         </div>
       </section>
 
-      {/* How It Works */}
-      <section style={{ padding: '4rem 1.5rem' }}>
-        <div className="container text-center">
-          <h2 className="mb-md">วิธีการทำงาน</h2>
-          <p className="mb-xl" style={{ color: 'var(--text-secondary)' }}>
-            เริ่มต้นง่ายๆ ใน 3 ขั้นตอน
-          </p>
-          <div className="hero-features">
-            <div className="hero-feature-card">
-              <div className="hero-feature-icon"><UserPlus size={32} /></div>
-              <div className="hero-feature-title">สมัครและเปิดร้าน</div>
-              <div className="hero-feature-text">
-                สมัครสมาชิก กรอกข้อมูลร้าน เบอร์ PromptPay
-                และอัปโหลดเมนูอาหาร
-              </div>
-            </div>
-            <div className="hero-feature-card">
-              <div className="hero-feature-icon"><QrCode size={32} /></div>
-              <div className="hero-feature-title">แปะ QR Code หน้าร้าน</div>
-              <div className="hero-feature-text">
-                ดาวน์โหลด QR Code จากระบบ
-                ปริ้นท์แปะหน้าร้านให้ลูกค้าสแกน
-              </div>
-            </div>
-            <div className="hero-feature-card">
-              <div className="hero-feature-icon"><ChefHat size={32} /></div>
-              <div className="hero-feature-title">รับออเดอร์ จัดอาหาร</div>
-              <div className="hero-feature-text">
-                เปิด Dashboard ทิ้งไว้ ออเดอร์เด้งมาเอง
-                ยืนยัน แล้วจัดอาหารตามคิว
-              </div>
-            </div>
+      {/* Premium Footer */}
+      <footer className="premium-footer">
+        <div className="footer-grid">
+          <div className="footer-col">
+            <Link href="/" style={{ display: 'flex', alignItems: 'center', marginBottom: '1.5rem' }}>
+              <img src="/Logo.png" alt="AroiFood Logo" style={{ height: '60px', width: 'auto' }} />
+            </Link>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9375rem', lineHeight: 1.6, maxWidth: '300px' }}>
+              AroiFood แพลตฟอร์มบริหารจัดการร้านอาหารยุคใหม่ ช่วยเพิ่มยอดขาย ลดต้นทุน และยกระดับประสบการณ์ของลูกค้าอย่างแท้จริง
+            </p>
+          </div>
+          
+          <div className="footer-col">
+            <h4>บริการของเรา</h4>
+            <ul className="footer-links">
+              <li><Link href="#">ระบบสั่งอาหารด้วย QR</Link></li>
+              <li><Link href="#">ระบบจัดการคิว</Link></li>
+              <li><Link href="#">ระบบชำระเงิน</Link></li>
+              <li><Link href="#">ราคาและแพ็กเกจ</Link></li>
+            </ul>
+          </div>
+
+          <div className="footer-col">
+            <h4>ช่วยเหลือ</h4>
+            <ul className="footer-links">
+              <li><Link href="#">ศูนย์ช่วยเหลือ (Help Center)</Link></li>
+              <li><Link href="#">คู่มือการใช้งาน</Link></li>
+              <li><Link href="#">ติดต่อแอดมิน</Link></li>
+              <li><Link href="#">คำถามที่พบบ่อย (FAQ)</Link></li>
+            </ul>
+          </div>
+
+          <div className="footer-col">
+            <h4>บริษัท</h4>
+            <ul className="footer-links">
+              <li><Link href="#">เกี่ยวกับเรา</Link></li>
+              <li><Link href="#">ข้อตกลงการใช้งาน</Link></li>
+              <li><Link href="#">นโยบายความเป็นส่วนตัว</Link></li>
+            </ul>
           </div>
         </div>
-      </section>
 
-      {/* Footer */}
-      <footer style={{
-        padding: '2rem',
-        textAlign: 'center',
-        borderTop: '1px solid var(--border-light)',
-        color: 'var(--text-tertiary)',
-        fontSize: '0.875rem',
-      }}>
-        <p style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}><Store size={16} /> AroiFood — ระบบสั่งอาหารและจัดการคิวอัจฉริยะ</p>
-        <p style={{ marginTop: '0.5rem' }}>© {new Date().getFullYear()} AroiFood. All rights reserved.</p>
+        <div className="footer-bottom">
+          <div>© {new Date().getFullYear()} AroiFood. All rights reserved.</div>
+          <div style={{ display: 'flex', gap: '1.5rem' }}>
+            <Link href="#">Facebook</Link>
+            <Link href="#">LINE Official</Link>
+            <Link href="#">Twitter</Link>
+          </div>
+        </div>
       </footer>
     </>
   );

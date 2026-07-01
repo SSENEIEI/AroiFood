@@ -3,9 +3,11 @@
 import { useSession, signOut } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useState } from 'react';
 import AuthProvider from '@/components/AuthProvider';
 import { LayoutDashboard, ClipboardList, Utensils, Settings, CreditCard, Store, User, LogOut, Menu } from 'lucide-react';
+import ChatWidget from '@/components/ChatWidget';
 
 function DashboardLayoutInner({ children }) {
   const { data: session } = useSession();
@@ -31,8 +33,8 @@ function DashboardLayoutInner({ children }) {
       {/* Sidebar */}
       <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
         <div className="sidebar-header">
-          <Link href="/" className="navbar-brand" style={{ fontSize: '1.125rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Store size={24} /> <span>AroiFood</span>
+          <Link href="/" className="navbar-brand" style={{ fontSize: '1.125rem', display: 'flex', alignItems: 'center' }}>
+            <img src="/Logo.png" alt="AroiFood Logo" style={{ height: '60px', width: 'auto' }} />
           </Link>
         </div>
 
@@ -93,6 +95,7 @@ function DashboardLayoutInner({ children }) {
 
         {children}
       </main>
+      <ChatWidget />
     </div>
   );
 }

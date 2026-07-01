@@ -123,18 +123,8 @@ export async function GET(request) {
     }
 
     let sql = `
-      SELECT o.*, 
-        JSON_ARRAYAGG(
-          JSON_OBJECT(
-            'id', oi.id, 
-            'menuName', oi.menu_name, 
-            'quantity', oi.quantity, 
-            'unitPrice', oi.unit_price, 
-            'specialInstructions', oi.special_instructions
-          )
-        ) as items
+      SELECT o.*
       FROM orders o 
-      LEFT JOIN order_items oi ON o.id = oi.order_id 
       WHERE o.shop_id = ?
     `;
     const values = [shopId];
@@ -151,15 +141,30 @@ export async function GET(request) {
       sql += ' AND o.order_date = CURDATE()';
     }
 
-    sql += ' GROUP BY o.id ORDER BY o.created_at DESC';
+    sql += ' ORDER BY o.created_at DESC';
 
     const orders = await query(sql, values);
 
-    // Parse JSON items
-    const parsed = orders.map(order => ({
-      ...order,
-      items: typeof order.items === 'string' ? JSON.parse(order.items) : order.items,
-    }));
+    if (orders.length === 0) {
+      return NextResponse.json({ data: [] });
+    }
+
+    const orderIds = orders.map(o => o.id);
+    const orderItems = await query(
+      `SELECT * FROM order_items WHERE order_id IN (${orderIds.map(() => '?').join(',')})`,
+      orderIds
+    );
+
+    const parsed = orders.map(order => {
+      const items = orderItems.filter(item => item.order_id === order.id).map(oi => ({
+        id: oi.id,
+        menuName: oi.menu_name,
+        quantity: oi.quantity,
+        unitPrice: oi.unit_price,
+        specialInstructions: oi.special_instructions
+      }));
+      return { ...order, items };
+    });
 
     return NextResponse.json({ data: parsed });
   } catch (error) {

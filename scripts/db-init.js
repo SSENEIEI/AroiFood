@@ -1,0 +1,30 @@
+/**
+ * Database Initialization CLI Script
+ * Usage: npm run db:init
+ * 
+ * สร้างตารางฐานข้อมูลทั้งหมดอัตโนมัติ
+ */
+
+// ใช้ dynamic import เพราะ lib/db-init.js ใช้ ES modules
+async function main() {
+  try {
+    // ต้อง set env ก่อน (dotenv)
+    const { config } = await import('dotenv');
+    config({ path: '.env.local' });
+    
+    const { initDatabase } = await import('../src/lib/db-init.js');
+    await initDatabase();
+    
+    console.log('\n🎉 Database setup complete!');
+    process.exit(0);
+  } catch (error) {
+    console.error('\n❌ Error:', error.message);
+    console.error('💡 ตรวจสอบให้แน่ใจว่า:');
+    console.error('   1. MySQL server กำลังรันอยู่');
+    console.error('   2. ข้อมูลใน .env.local ถูกต้อง');
+    console.error('   3. ฐานข้อมูลชื่อ "aroifood" ถูกสร้างใน MySQL แล้ว');
+    process.exit(1);
+  }
+}
+
+main();

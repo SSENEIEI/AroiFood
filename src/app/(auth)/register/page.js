@@ -4,11 +4,11 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Store, XCircle } from 'lucide-react';
+import Swal from 'sweetalert2';
 
 export default function RegisterPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
   const [step, setStep] = useState(1); // 1: ข้อมูลส่วนตัว, 2: ข้อมูลร้าน
 
   const [form, setForm] = useState({
@@ -24,21 +24,20 @@ export default function RegisterPage() {
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
-    setError('');
   };
 
   const handleNext = (e) => {
     e.preventDefault();
     if (!form.name || !form.email || !form.password) {
-      setError('กรุณากรอกข้อมูลให้ครบ');
+      Swal.fire({ icon: 'error', title: 'พบข้อผิดพลาด', text: 'กรุณากรอกข้อมูลให้ครบ' });
       return;
     }
     if (form.password.length < 6) {
-      setError('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร');
+      Swal.fire({ icon: 'error', title: 'พบข้อผิดพลาด', text: 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร' });
       return;
     }
     if (form.password !== form.confirmPassword) {
-      setError('รหัสผ่านไม่ตรงกัน');
+      Swal.fire({ icon: 'error', title: 'พบข้อผิดพลาด', text: 'รหัสผ่านไม่ตรงกัน' });
       return;
     }
     setStep(2);
@@ -47,12 +46,11 @@ export default function RegisterPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.shopName) {
-      setError('กรุณากรอกชื่อร้านค้า');
+      Swal.fire({ icon: 'error', title: 'พบข้อผิดพลาด', text: 'กรุณากรอกชื่อร้านค้า' });
       return;
     }
 
     setLoading(true);
-    setError('');
 
     try {
       const res = await fetch('/api/shops', {
@@ -68,9 +66,16 @@ export default function RegisterPage() {
       }
 
       // สมัครสำเร็จ → ไปหน้า login
+      await Swal.fire({
+        icon: 'success',
+        title: 'ลงทะเบียนสำเร็จ',
+        text: 'คุณสามารถเข้าสู่ระบบเพื่อเปิดร้านได้ทันที',
+        timer: 2000,
+        showConfirmButton: false
+      });
       router.push('/login?registered=1');
     } catch (err) {
-      setError(err.message);
+      Swal.fire({ icon: 'error', title: 'พบข้อผิดพลาด', text: err.message });
     } finally {
       setLoading(false);
     }
@@ -110,19 +115,6 @@ export default function RegisterPage() {
         </div>
 
         <div className="auth-body">
-          {error && (
-            <div style={{
-              padding: '0.75rem 1rem',
-              background: 'var(--danger-50)',
-              color: 'var(--danger-600)',
-              borderRadius: 'var(--radius-md)',
-              fontSize: '0.875rem',
-              marginBottom: '1rem',
-            }}>
-              <XCircle size={16} style={{ display: 'inline', marginBottom: '-3px', marginRight: '0.25rem' }} /> {error}
-            </div>
-          )}
-
           {step === 1 ? (
             <form onSubmit={handleNext}>
               <p style={{ fontWeight: 600, marginBottom: '1rem', color: 'var(--text-secondary)' }}>

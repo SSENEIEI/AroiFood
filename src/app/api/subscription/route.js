@@ -62,6 +62,10 @@ export async function GET(request) {
       data: {
         subscription: shop[0],
         transactions,
+        adminPromptpay: {
+          id: process.env.ADMIN_PROMPTPAY_ID || '098-765-4321',
+          name: process.env.ADMIN_PROMPTPAY_NAME || 'บจก. AroiFood',
+        }
       },
     });
   } catch (error) {

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { formatPrice, formatDate, isSubscriptionActive } from '@/lib/utils';
 import { CheckCircle, AlertTriangle, Camera } from 'lucide-react';
+import Swal from 'sweetalert2';
 
 export default function DashboardSubscriptionPage() {
   const [data, setData] = useState(null);
@@ -11,6 +12,8 @@ export default function DashboardSubscriptionPage() {
   const [slipFile, setSlipFile] = useState(null);
   const [slipPreview, setSlipPreview] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [adminPromptpay, setAdminPromptpay] = useState({ id: '', name: '' });
+  const [qrCode, setQrCode] = useState('');
 
   useEffect(() => {
     fetchSub();
@@ -22,11 +25,27 @@ export default function DashboardSubscriptionPage() {
       const d = await res.json();
       if (d.data) {
         setData(d.data);
+        if (d.data.adminPromptpay) {
+          setAdminPromptpay(d.data.adminPromptpay);
+          fetchQR(d.data.adminPromptpay.id);
+        }
       }
     } catch (err) {
       console.error(err);
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function fetchQR(id) {
+    try {
+      const res = await fetch(`/api/qr/promptpay?id=${id}&amount=50`);
+      const d = await res.json();
+      if (d.data && d.data.qrDataUrl) {
+        setQrCode(d.data.qrDataUrl);
+      }
+    } catch (err) {
+      console.error('Failed to load QR');
     }
   }
 
@@ -65,17 +84,29 @@ export default function DashboardSubscriptionPage() {
       });
 
       if (res.ok) {
-        alert('ส่งหลักฐานสำเร็จ กรุณารอผู้ดูแลระบบตรวจสอบ');
+        Swal.fire({
+          icon: 'success',
+          title: 'สำเร็จ',
+          text: 'ส่งหลักฐานสำเร็จ กรุณารอผู้ดูแลระบบตรวจสอบ',
+        });
         setIsModalOpen(false);
         setSlipFile(null);
         setSlipPreview('');
         fetchSub();
       } else {
         const err = await res.json();
-        alert(err.error);
+        Swal.fire({
+          icon: 'error',
+          title: 'พบข้อผิดพลาด',
+          text: err.error,
+        });
       }
     } catch (err) {
-      alert(err.message || 'เกิดข้อผิดพลาด');
+      Swal.fire({
+        icon: 'error',
+        title: 'พบข้อผิดพลาด',
+        text: err.message || 'เกิดข้อผิดพลาด',
+      });
     } finally {
       setUploading(false);
     }
@@ -159,8 +190,34 @@ export default function DashboardSubscriptionPage() {
                   โอนเงิน 50 บาท ไปที่บัญชีด้านล่างเพื่อต่ออายุ 30 วัน
                 </p>
                 <div style={{ background: 'var(--bg-secondary)', padding: '1.5rem', borderRadius: 'var(--radius-md)', marginBottom: '1.5rem' }}>
-                  <div style={{ fontWeight: 600, fontSize: '1.25rem' }}>พร้อมเพย์: 098-765-4321</div>
-                  <div style={{ color: 'var(--text-secondary)' }}>ชื่อบัญชี: บจก. AroiFood</div>
+                  {qrCode && (
+                    <div style={{ background: 'white', padding: '1rem', borderRadius: 'var(--radius-md)', display: 'inline-block', marginBottom: '1rem' }}>
+                      <img src={qrCode} alt="PromptPay QR" style={{ width: '200px', height: '200px' }} />
+                    </div>
+                  )}
+                  <div style={{ fontWeight: 600, fontSize: '1.25rem' }}>พร้อมเพย์: {adminPromptpay.id}</div>
+                  <div style={{ color: 'var(--text-secondary)', marginBottom: '1rem' }}>ชื่อบัญชี: {adminPromptpay.name}</div>
+                  
+                  <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+                    <button 
+                      type="button" 
+                      className="btn btn-outline btn-sm"
+                      onClick={() => {
+                        navigator.clipboard.writeText(adminPromptpay.id);
+                        Swal.fire({
+                          icon: 'success',
+                          title: 'คัดลอกสำเร็จ',
+                          text: 'คัดลอกเบอร์พร้อมเพย์แล้ว',
+                          timer: 1500,
+                          showConfirmButton: false,
+                        });
+                      }}
+                    >
+                      คัดลอกเบอร์
+                    </button>
+                    <a href="kplus://" className="btn btn-primary btn-sm" style={{ background: '#00A950', color: 'white', borderColor: '#00A950' }}>K PLUS</a>
+                    <a href="scbeasy://" className="btn btn-primary btn-sm" style={{ background: '#4e2e7f', color: 'white', borderColor: '#4e2e7f' }}>SCB EASY</a>
+                  </div>
                 </div>
 
                 <label className="slip-upload" style={{ display: 'inline-block', padding: '1rem', width: '100%' }}>

@@ -5,6 +5,7 @@ import { signIn } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Store, CheckCircle, XCircle } from 'lucide-react';
+import Swal from 'sweetalert2';
 
 function LoginForm() {
   const router = useRouter();
@@ -15,12 +16,10 @@ function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setError('');
 
     try {
       const res = await signIn('credentials', {
@@ -30,7 +29,11 @@ function LoginForm() {
       });
 
       if (res?.error) {
-        setError(res.error);
+        Swal.fire({
+          icon: 'error',
+          title: 'พบข้อผิดพลาด',
+          text: res.error,
+        });
       } else {
         // ดึง session เพื่อเช็ค role
         const sessionRes = await fetch('/api/auth/session');
@@ -44,7 +47,11 @@ function LoginForm() {
         router.refresh();
       }
     } catch (err) {
-      setError('เกิดข้อผิดพลาด กรุณาลองใหม่');
+      Swal.fire({
+        icon: 'error',
+        title: 'พบข้อผิดพลาด',
+        text: 'เกิดข้อผิดพลาด กรุณาลองใหม่',
+      });
     } finally {
       setLoading(false);
     }
@@ -72,19 +79,6 @@ function LoginForm() {
               marginBottom: '1rem',
             }}>
               <CheckCircle size={16} style={{ display: 'inline', marginBottom: '-3px', marginRight: '0.25rem' }} /> สมัครสมาชิกสำเร็จ! กรุณาเข้าสู่ระบบ
-            </div>
-          )}
-
-          {error && (
-            <div style={{
-              padding: '0.75rem 1rem',
-              background: 'var(--danger-50)',
-              color: 'var(--danger-600)',
-              borderRadius: 'var(--radius-md)',
-              fontSize: '0.875rem',
-              marginBottom: '1rem',
-            }}>
-              <XCircle size={16} style={{ display: 'inline', marginBottom: '-3px', marginRight: '0.25rem' }} /> {error}
             </div>
           )}
 

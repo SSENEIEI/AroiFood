@@ -1,9 +1,7 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
-import { writeFile, mkdir } from 'fs/promises';
-import path from 'path';
 import { query } from '@/lib/db';
-import { generateFileName } from '@/lib/utils';
+import { UploadError, uploadImageToBlob } from '@/lib/blob-upload';
 
 /**
  * POST /api/orders/[orderId]/slip — อัปโหลดสลิปและเปลี่ยนสถานะเป็น pending_confirm
@@ -30,26 +28,7 @@ export async function POST(request, { params }) {
       return NextResponse.json({ error: 'กรุณาแนบสลิปการโอนเงิน' }, { status: 400 });
     }
 
-    // Validate file
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-    if (!allowedTypes.includes(file.type)) {
-      return NextResponse.json({ error: 'รองรับเฉพาะไฟล์ภาพ' }, { status: 400 });
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      return NextResponse.json({ error: 'ขนาดไฟล์ต้องไม่เกิน 5MB' }, { status: 400 });
-    }
-
-    // Save file
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
-    const fileName = generateFileName(file.name);
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'slips');
-    await mkdir(uploadDir, { recursive: true });
-    const filePath = path.join(uploadDir, fileName);
-    await writeFile(filePath, buffer);
-
-    const slipUrl = `/uploads/slips/${fileName}`;
+    const { url: slipUrl } = await uploadImageToBlob(file, 'slips');
 
     // อัปเดต order: แนบสลิป + เปลี่ยนสถานะเป็น pending_confirm
     await query(
@@ -64,6 +43,11 @@ export async function POST(request, { params }) {
     });
   } catch (error) {
     console.error('Upload slip error:', error);
+
+    if (error instanceof UploadError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
+
     return NextResponse.json({ error: 'เกิดข้อผิดพลาดในการอัปโหลดสลิป' }, { status: 500 });
   }
 }

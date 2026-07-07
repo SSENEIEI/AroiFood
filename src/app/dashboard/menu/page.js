@@ -104,9 +104,12 @@ export default function DashboardMenuPage() {
           body: formData,
         });
         const uploadData = await uploadRes.json();
-        if (uploadRes.ok) {
-          imageUrl = uploadData.data.url;
+
+        if (!uploadRes.ok) {
+          throw new Error(uploadData.error || 'อัปโหลดรูปภาพไม่สำเร็จ');
         }
+
+        imageUrl = uploadData.data.url;
       }
 
       const payload = {
@@ -136,7 +139,7 @@ export default function DashboardMenuPage() {
         alert(err.error);
       }
     } catch (err) {
-      alert('เกิดข้อผิดพลาด');
+      alert(err.message || 'เกิดข้อผิดพลาด');
     } finally {
       setFormLoading(false);
     }

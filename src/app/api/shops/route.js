@@ -5,7 +5,16 @@ import { query, insert, transaction } from '@/lib/db';
 import { generateSlug } from '@/lib/utils';
 import { initDatabase } from '@/lib/db-init';
 import { rateLimit } from '@/lib/rate-limit';
-import DOMPurify from 'isomorphic-dompurify';
+// Removed DOMPurify to prevent Vercel Serverless crashes/timeouts (too large dependency)
+const escapeHtml = (unsafe) => {
+  if (!unsafe) return '';
+  return unsafe
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+};
 
 /**
  * POST /api/shops — สมัครสมาชิก + สร้างร้านค้า
@@ -24,11 +33,11 @@ export async function POST(request) {
       return NextResponse.json({ error: 'ส่งคำขอมากเกินไป กรุณาลองใหม่ในอีก 15 นาที' }, { status: 429 });
     }
 
-    // Input Sanitization (ป้องกัน XSS)
-    const safeName = DOMPurify.sanitize(name?.trim() || '');
-    const safeShopName = DOMPurify.sanitize(shopName?.trim() || '');
-    const safeDescription = DOMPurify.sanitize(shopDescription?.trim() || '');
-    const safePromptpayName = DOMPurify.sanitize(promptpayName?.trim() || '');
+    // Input Sanitization (ป้องกัน XSS) อย่างง่ายเพื่อไม่ให้ Vercel โหลดหนักเกินไป
+    const safeName = escapeHtml(name?.trim());
+    const safeShopName = escapeHtml(shopName?.trim());
+    const safeDescription = escapeHtml(shopDescription?.trim());
+    const safePromptpayName = escapeHtml(promptpayName?.trim());
 
     // Validation
     if (!name || !email || !password || !shopName || !promptpayId) {
@@ -63,8 +72,8 @@ export async function POST(request) {
       );
     }
 
-    // Hash password
-    const hashedPassword = await bcrypt.hash(password, 12);
+    // Hash password (ใช้ 10 rounds แทน 12 เพื่อให้รันบน Vercel ได้เร็วขึ้น ไม่โดน Timeout)
+    const hashedPassword = await bcrypt.hash(password, 10);
     const slug = generateSlug(shopName);
 
     // สร้าง User + Shop ใน Transaction

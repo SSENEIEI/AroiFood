@@ -5,7 +5,16 @@ import { authOptions } from '@/lib/auth';
 import { query, transaction } from '@/lib/db';
 import { generateOrderNumber } from '@/lib/utils';
 import { rateLimit } from '@/lib/rate-limit';
-import DOMPurify from 'isomorphic-dompurify';
+// Removed DOMPurify to prevent Vercel Serverless crashes
+const escapeHtml = (unsafe) => {
+  if (!unsafe) return '';
+  return String(unsafe)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+};
 
 /**
  * POST /api/orders — สร้างออเดอร์ใหม่ (ลูกค้า)
@@ -21,10 +30,10 @@ export async function POST(request) {
       return NextResponse.json({ error: 'คุณสั่งอาหารบ่อยเกินไป กรุณารอสักครู่' }, { status: 429 });
     }
 
-    // Input Sanitization (ป้องกัน XSS จากข้อมูลที่ลูกค้ากรอก)
-    const safeCustomerName = DOMPurify.sanitize(customerName?.trim() || '');
-    const safeNotes = DOMPurify.sanitize(notes?.trim() || '');
-    const safeCustomerPhone = customerPhone?.replace(/[^\d-]/g, '') || ''; // อนุญาตเฉพาะตัวเลขและขีด
+    // Input Sanitization (XSS Protection) อย่างง่าย
+    const safeCustomerName = escapeHtml(customerName?.trim());
+    const safeCustomerPhone = customerPhone?.replace(/[^\d-]/g, '') || '';
+    const safeNotes = escapeHtml(notes?.trim());
 
     if (!shopId || !items || items.length === 0) {
       return NextResponse.json(

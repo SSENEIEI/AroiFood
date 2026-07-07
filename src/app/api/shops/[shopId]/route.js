@@ -4,7 +4,16 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { query, queryOne } from '@/lib/db';
 import { generateSlug } from '@/lib/utils';
-import DOMPurify from 'isomorphic-dompurify';
+// Removed DOMPurify to prevent Vercel Serverless crashes
+const escapeHtml = (unsafe) => {
+  if (!unsafe) return '';
+  return String(unsafe)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+};
 
 function getSlugPrefix(text) {
   return text
@@ -100,13 +109,18 @@ export async function PUT(request, { params }) {
     const updates = [];
     const values = [];
 
+    // Input Sanitization อย่างง่าย
+    const safeName = escapeHtml(name?.trim());
+    const safeDescription = escapeHtml(description?.trim());
+    const safePromptpayName = escapeHtml(promptpayName?.trim());
+
     if (name !== undefined) { 
       updates.push('name = ?'); 
-      values.push(DOMPurify.sanitize(name.trim())); 
+      values.push(safeName); 
     }
     if (description !== undefined) { 
       updates.push('description = ?'); 
-      values.push(DOMPurify.sanitize(description.trim())); 
+      values.push(safeDescription); 
     }
     if (promptpayId !== undefined) { 
       updates.push('promptpay_id = ?'); 

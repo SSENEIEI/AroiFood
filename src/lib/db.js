@@ -10,6 +10,10 @@ const pool = mysql.createPool({
   user: process.env.MYSQL_USER || 'root',
   password: process.env.MYSQL_PASSWORD || '',
   database: process.env.MYSQL_DATABASE || 'aroifood',
+  ssl: process.env.MYSQL_HOST && process.env.MYSQL_HOST.includes('tidbcloud') ? {
+    minVersion: 'TLSv1.2',
+    rejectUnauthorized: true
+  } : undefined,
   connectionLimit: 10,
   waitForConnections: true,
   queueLimit: 0,

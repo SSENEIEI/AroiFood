@@ -7,23 +7,13 @@ import { initDatabase } from '@/lib/db-init';
 import { rateLimit } from '@/lib/rate-limit';
 import DOMPurify from 'isomorphic-dompurify';
 
-// Flag to track if DB has been initialized
-let dbInitialized = false;
-
 /**
  * POST /api/shops — สมัครสมาชิก + สร้างร้านค้า
  */
 export async function POST(request) {
   try {
-    // Auto-init database on first request
-    if (!dbInitialized) {
-      try {
-        await initDatabase();
-        dbInitialized = true;
-      } catch (e) {
-        console.error('DB init warning:', e.message);
-      }
-    }
+    // Database should be initialized via CLI (npm run db:init) or localhost
+    // We removed auto-init here to prevent Vercel Serverless Function timeouts (504 errors)
 
     const body = await request.json();
     const { name, email, password, shopName, shopDescription, promptpayId, promptpayName } = body;

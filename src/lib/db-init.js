@@ -182,7 +182,7 @@ export async function initDatabase() {
     `);
 
     // สร้าง Admin account ถ้ายังไม่มี
-    const adminEmail = process.env.ADMIN_EMAIL || 'admin@aroifood.com';
+    const adminEmail = process.env.ADMIN_EMAIL || 'phachrphlmikaew500@gmail.com';
     const adminPassword = process.env.ADMIN_PASSWORD || 'admin123456';
 
     const [existingAdmin] = await connection.execute(

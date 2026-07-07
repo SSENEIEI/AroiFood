@@ -211,8 +211,8 @@ export default function HomePage() {
             <h4>บริษัท</h4>
             <ul className="footer-links">
               <li><Link href="#">เกี่ยวกับเรา</Link></li>
-              <li><Link href="#">ข้อตกลงการใช้งาน</Link></li>
-              <li><Link href="#">นโยบายความเป็นส่วนตัว</Link></li>
+              <li><Link href="/terms">ข้อตกลงการใช้งาน</Link></li>
+              <li><Link href="/privacy">นโยบายความเป็นส่วนตัว</Link></li>
             </ul>
           </div>
         </div>

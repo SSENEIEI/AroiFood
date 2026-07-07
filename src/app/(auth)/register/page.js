@@ -11,6 +11,7 @@ export default function RegisterPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState(1); // 1: ข้อมูลส่วนตัว, 2: ข้อมูลร้าน
+  const [agreed, setAgreed] = useState(false);
 
   const [form, setForm] = useState({
     name: '',
@@ -48,6 +49,10 @@ export default function RegisterPage() {
     e.preventDefault();
     if (!form.shopName) {
       Swal.fire({ icon: 'error', title: 'พบข้อผิดพลาด', text: 'กรุณากรอกชื่อร้านค้า' });
+      return;
+    }
+    if (!agreed) {
+      Swal.fire({ icon: 'warning', title: 'กรุณายอมรับข้อตกลง', text: 'กรุณาอ่านและยอมรับข้อตกลงการใช้งาน และนโยบายความเป็นส่วนตัวก่อนสมัครสมาชิก' });
       return;
     }
 
@@ -233,6 +238,26 @@ export default function RegisterPage() {
                   value={form.promptpayName}
                   onChange={handleChange}
                 />
+              </div>
+
+              {/* Consent Checkbox */}
+              <div style={{ background: 'var(--bg-secondary)', padding: '1rem', borderRadius: 'var(--radius-md)', marginBottom: '1.25rem', border: agreed ? '1px solid var(--primary-300)' : '1px solid var(--gray-200)' }}>
+                <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={agreed}
+                    onChange={e => setAgreed(e.target.checked)}
+                    style={{ marginTop: '0.2rem', flexShrink: 0, width: '16px', height: '16px', cursor: 'pointer' }}
+                  />
+                  <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                    ฉันได้อ่านและยอมรับ{' '}
+                    <Link href="/terms" target="_blank" style={{ color: 'var(--primary-600)', fontWeight: 600, textDecoration: 'underline' }}>ข้อตกลงการใช้งาน</Link>
+                    {' '}และ{' '}
+                    <Link href="/privacy" target="_blank" style={{ color: 'var(--primary-600)', fontWeight: 600, textDecoration: 'underline' }}>นโยบายความเป็นส่วนตัว</Link>
+                    {' '}รวมถึงยินยอมให้ AroiFood เก็บรวบรวมและใช้ข้อมูลส่วนบุคคลของฉัน
+                    เพื่อการให้บริการและพัฒนาระบบตามที่ระบุไว้ในนโยบาย
+                  </span>
+                </label>
               </div>
 
               <div style={{ display: 'flex', gap: '0.75rem' }}>

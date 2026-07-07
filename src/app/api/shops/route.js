@@ -41,9 +41,9 @@ export async function POST(request) {
     const safePromptpayName = DOMPurify.sanitize(promptpayName?.trim() || '');
 
     // Validation
-    if (!name || !email || !password || !shopName) {
+    if (!name || !email || !password || !shopName || !promptpayId) {
       return NextResponse.json(
-        { error: 'กรุณากรอกข้อมูลที่จำเป็นให้ครบ' },
+        { error: 'กรุณากรอกข้อมูลที่จำเป็นให้ครบ (รวมถึงเบอร์พร้อมเพย์)' },
         { status: 400 }
       );
     }
@@ -60,6 +60,15 @@ export async function POST(request) {
     if (existingUser.length > 0) {
       return NextResponse.json(
         { error: 'อีเมลนี้ถูกใช้งานแล้ว' },
+        { status: 400 }
+      );
+    }
+
+    // ตรวจสอบเบอร์พร้อมเพย์ซ้ำ (ป้องกันการสมัครซ้ำเพื่อรับสิทธิ์ทดลองใช้ฟรี)
+    const existingPromptpay = await query('SELECT id FROM shops WHERE promptpay_id = ?', [promptpayId.replace(/[^\d-]/g, '')]);
+    if (existingPromptpay.length > 0) {
+      return NextResponse.json(
+        { error: 'เบอร์พร้อมเพย์นี้ถูกใช้งานสมัครร้านค้าไปแล้ว ไม่สามารถรับสิทธิ์ทดลองใช้ซ้ำได้' },
         { status: 400 }
       );
     }

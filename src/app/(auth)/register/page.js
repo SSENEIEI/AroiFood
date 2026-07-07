@@ -47,8 +47,8 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.shopName) {
-      Swal.fire({ icon: 'error', title: 'พบข้อผิดพลาด', text: 'กรุณากรอกชื่อร้านค้า' });
+    if (!form.shopName || !form.promptpayId) {
+      Swal.fire({ icon: 'error', title: 'พบข้อผิดพลาด', text: 'กรุณากรอกชื่อร้านค้าและเบอร์พร้อมเพย์' });
       return;
     }
     if (!agreed) {
@@ -216,7 +216,7 @@ export default function RegisterPage() {
               </div>
 
               <div className="form-group">
-                <label className="form-label">เบอร์พร้อมเพย์</label>
+                <label className="form-label">เบอร์พร้อมเพย์ (รับเงินจากลูกค้า) *</label>
                 <input
                   type="text"
                   name="promptpayId"
@@ -224,8 +224,9 @@ export default function RegisterPage() {
                   placeholder="เบอร์โทร 10 หลัก หรือ เลขบัตร 13 หลัก"
                   value={form.promptpayId}
                   onChange={handleChange}
+                  required
                 />
-                <span className="form-hint">สามารถเพิ่มภายหลังได้ในหน้าตั้งค่า</span>
+                <span className="form-hint">จำเป็นต้องใช้เพื่อรับเงินจากลูกค้าและป้องกันการสมัครเพื่อรับสิทธิ์ทดลองซ้ำ</span>
               </div>
 
               <div className="form-group">

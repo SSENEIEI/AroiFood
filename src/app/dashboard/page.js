@@ -19,8 +19,8 @@ export default function DashboardOverviewPage() {
   async function fetchStats() {
     try {
       const [ordersRes, shopRes] = await Promise.all([
-        fetch(`/api/orders?shopId=${session.user.shopId}`),
-        fetch(`/api/shops/${session.user.shopId}`),
+        fetch(`/api/orders?shopId=${session.user.shopId}`, { cache: 'no-store' }),
+        fetch(`/api/shops/${session.user.shopId}`, { cache: 'no-store' }),
       ]);
 
       const ordersData = await ordersRes.json();

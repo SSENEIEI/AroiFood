@@ -225,8 +225,6 @@ export default function DashboardSubscriptionPage() {
                     >
                       คัดลอกเบอร์
                     </button>
-                    <a href="kplus://" className="btn btn-primary btn-sm" style={{ background: '#00A950', color: 'white', borderColor: '#00A950' }}>K PLUS</a>
-                    <a href="scbeasy://" className="btn btn-primary btn-sm" style={{ background: '#4e2e7f', color: 'white', borderColor: '#4e2e7f' }}>SCB EASY</a>
                   </div>
                 </div>
 

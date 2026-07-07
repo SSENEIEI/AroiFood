@@ -60,8 +60,54 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* How it works Section */}
+      <section id="how-it-works" style={{ padding: '6rem 0', background: 'var(--bg-primary)' }}>
+        <div className="container">
+          <div className="text-center mb-xl">
+            <h2 style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>เริ่มต้นเปิดร้านง่ายๆ ใน 4 ขั้นตอน</h2>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '1.125rem', maxWidth: '600px', margin: '0 auto' }}>
+              คู่มือสำหรับพ่อค้าแม่ค้า ทำตามได้ทันทีหลังเข้าสู่ระบบ ไม่ต้องเก่งไอทีก็ทำได้
+            </p>
+          </div>
+
+          <div className="grid grid-2 gap-lg" style={{ maxWidth: '1000px', margin: '0 auto' }}>
+            <div className="feature-card-premium" style={{ display: 'flex', gap: '1.5rem', alignItems: 'flex-start' }}>
+              <div style={{ fontSize: '3.5rem', fontWeight: 800, color: 'var(--primary-200)', lineHeight: 1 }}>1</div>
+              <div>
+                <h3 style={{ fontSize: '1.25rem', marginBottom: '0.5rem' }}>เข้าสู่ระบบและตั้งค่าร้าน</h3>
+                <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>หลังจากสมัครสมาชิกและเข้าสู่ระบบแล้ว ให้ไปที่เมนู <strong>"ตั้งค่าร้าน"</strong> เพื่อใส่ชื่อร้าน โลโก้ และที่สำคัญที่สุดคือ <strong>"เบอร์พร้อมเพย์"</strong> สำหรับรับเงินตรงจากลูกค้า</p>
+              </div>
+            </div>
+
+            <div className="feature-card-premium" style={{ display: 'flex', gap: '1.5rem', alignItems: 'flex-start' }}>
+              <div style={{ fontSize: '3.5rem', fontWeight: 800, color: 'var(--primary-200)', lineHeight: 1 }}>2</div>
+              <div>
+                <h3 style={{ fontSize: '1.25rem', marginBottom: '0.5rem' }}>เพิ่มเมนูอาหาร</h3>
+                <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>ไปที่เมนู <strong>"จัดการเมนู"</strong> เพื่อใส่รูปภาพ ชื่ออาหาร และราคา คุณสามารถตั้งค่ารายการไหนให้เป็น "⭐️ เมนูแนะนำ" เพื่อให้ขึ้นโชว์อันดับแรกหน้าร้านได้ด้วย</p>
+              </div>
+            </div>
+
+            <div className="feature-card-premium" style={{ display: 'flex', gap: '1.5rem', alignItems: 'flex-start' }}>
+              <div style={{ fontSize: '3.5rem', fontWeight: 800, color: 'var(--primary-200)', lineHeight: 1 }}>3</div>
+              <div>
+                <h3 style={{ fontSize: '1.25rem', marginBottom: '0.5rem' }}>ดาวน์โหลด QR Code</h3>
+                <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>กลับมาที่หน้า <strong>"ภาพรวม"</strong> ระบบจะสร้าง QR Code สั่งอาหารของร้านคุณให้อัตโนมัติ สามารถกดดาวน์โหลดหรือสั่งพิมพ์เพื่อนำไปวางไว้ที่โต๊ะได้เลย</p>
+              </div>
+            </div>
+
+            <div className="feature-card-premium" style={{ display: 'flex', gap: '1.5rem', alignItems: 'flex-start' }}>
+              <div style={{ fontSize: '3.5rem', fontWeight: 800, color: 'var(--primary-200)', lineHeight: 1 }}>4</div>
+              <div>
+                <h3 style={{ fontSize: '1.25rem', marginBottom: '0.5rem' }}>รอรับออเดอร์สบายๆ</h3>
+                <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>เปิดหน้า <strong>"ออเดอร์"</strong> ทิ้งไว้ เมื่อลูกค้าสแกนสั่งอาหารและโอนเงินเสร็จ ระบบจะดังเตือนทันที คุณแค่กดยืนยันแล้วเริ่มทำอาหารได้เลย ไม่ต้องเดินไปจด!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Features Section */}
-      <section style={{ padding: '6rem 0' }}>
+      <section style={{ padding: '6rem 0', background: 'var(--bg-secondary)' }}>
         <div className="container">
           <div className="text-center mb-xl">
             <h2 style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>ฟีเจอร์ที่ออกแบบมาเพื่อร้านคุณ</h2>

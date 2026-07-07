@@ -21,6 +21,14 @@ export async function GET(request) {
       whereClause = 'WHERE s.slug = ?';
       whereValues = [shopSlug];
     } else if (shopId) {
+      const session = await getServerSession(authOptions);
+      if (!session) {
+        return NextResponse.json({ error: 'กรุณาเข้าสู่ระบบ' }, { status: 401 });
+      }
+      if (session.user.role !== 'admin' && String(session.user.shopId) !== String(shopId)) {
+        return NextResponse.json({ error: 'ไม่มีสิทธิ์ดูเมนูร้านนี้' }, { status: 403 });
+      }
+
       whereClause = 'WHERE s.id = ?';
       whereValues = [shopId];
     } else {

@@ -10,11 +10,27 @@ import { getToken } from 'next-auth/jwt';
 export async function middleware(request) {
   const { pathname } = request.nextUrl;
 
+  const token = await getToken({
+    req: request,
+    secret: process.env.NEXTAUTH_SECRET,
+  });
+
+  if ((pathname === '/login' || pathname === '/register') && token) {
+    if (pathname === '/register' && token.role !== 'admin' && !token.shopId) {
+      return NextResponse.next();
+    }
+
+    const destination = token.role === 'admin' ? '/admin' : token.shopId ? '/dashboard' : '/register';
+    return NextResponse.redirect(new URL(destination, request.url));
+  }
+
   // Public routes — ไม่ต้อง auth
   if (
     pathname.startsWith('/q/') ||
     pathname.startsWith('/api/auth') ||
+    pathname.startsWith('/api/debug-session') ||
     pathname.startsWith('/api/menus') ||
+    (pathname === '/api/orders/stream' && request.nextUrl.searchParams.has('orderId') && !request.nextUrl.searchParams.has('shopId')) ||
     pathname.startsWith('/api/orders') && request.method === 'POST' ||
     pathname.startsWith('/api/qr') ||
     pathname.startsWith('/api/shops') && request.method === 'POST' ||
@@ -32,15 +48,14 @@ export async function middleware(request) {
     return NextResponse.next();
   }
 
-  const token = await getToken({
-    req: request,
-    secret: process.env.NEXTAUTH_SECRET,
-  });
-
   // ไม่มี token → redirect ไป login
   if (!token) {
+    if (pathname.startsWith('/api/')) {
+      return NextResponse.json({ error: 'กรุณาเข้าสู่ระบบ' }, { status: 401 });
+    }
+
     const loginUrl = new URL('/login', request.url);
-    loginUrl.searchParams.set('callbackUrl', pathname);
+    loginUrl.searchParams.set('callbackUrl', `${pathname}${request.nextUrl.search}`);
     return NextResponse.redirect(loginUrl);
   }
 

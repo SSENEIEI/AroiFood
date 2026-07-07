@@ -2,21 +2,31 @@
 
 import { useState, Suspense } from 'react';
 import { signIn } from 'next-auth/react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
-import { Store, CheckCircle, XCircle } from 'lucide-react';
+import { CheckCircle } from 'lucide-react';
 import Swal from 'sweetalert2';
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const registered = searchParams.get('registered');
-  const callbackUrl = searchParams.get('callbackUrl') || '/dashboard';
+  const callbackUrl = searchParams.get('callbackUrl');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const getSafeCallbackUrl = (value) => {
+    if (typeof window === 'undefined' || !value) return '/dashboard';
+
+    try {
+      const url = new URL(value, window.location.origin);
+      if (url.origin !== window.location.origin) return '/dashboard';
+      return `${url.pathname}${url.search}${url.hash}` || '/dashboard';
+    } catch {
+      return '/dashboard';
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -24,9 +34,10 @@ function LoginForm() {
 
     try {
       const res = await signIn('credentials', {
-        email,
+        email: email.trim().toLowerCase(),
         password,
         redirect: false,
+        callbackUrl: getSafeCallbackUrl(callbackUrl),
       });
 
       if (res?.error) {
@@ -44,15 +55,7 @@ function LoginForm() {
           showConfirmButton: false
         });
 
-        // ดึง session เพื่อเช็ค role แล้ว hard redirect เพื่อให้ session โหลดใหม่สมบูรณ์
-        const sessionRes = await fetch('/api/auth/session');
-        const session = await sessionRes.json();
-
-        if (session?.user?.role === 'admin') {
-          window.location.href = '/admin';
-        } else {
-          window.location.href = '/dashboard';
-        }
+        window.location.assign(getSafeCallbackUrl(res?.url || callbackUrl));
       }
     } catch (err) {
       Swal.fire({

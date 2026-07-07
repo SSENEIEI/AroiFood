@@ -9,7 +9,16 @@ import { query, queryOne } from '@/lib/db';
  */
 export async function GET(request, { params }) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session) {
+      return NextResponse.json({ error: 'กรุณาเข้าสู่ระบบ' }, { status: 401 });
+    }
+
     const { shopId } = await params;
+
+    if (session.user.role !== 'admin' && String(session.user.shopId) !== String(shopId)) {
+      return NextResponse.json({ error: 'ไม่มีสิทธิ์ดูร้านนี้' }, { status: 403 });
+    }
     
     const shop = await queryOne(
       `SELECT s.*, u.name as owner_name, u.email as owner_email 

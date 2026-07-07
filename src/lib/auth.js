@@ -18,10 +18,12 @@ export const authOptions = {
           throw new Error('กรุณากรอก Email และ Password');
         }
 
+        const email = credentials.email.trim().toLowerCase();
+
         // ค้นหา user จาก database
         const users = await query(
           'SELECT u.*, s.name as shop_name, s.slug as shop_slug FROM users u LEFT JOIN shops s ON u.shop_id = s.id WHERE u.email = ?',
-          [credentials.email]
+          [email]
         );
 
         const user = users[0];
@@ -54,6 +56,16 @@ export const authOptions = {
     }),
   ],
   callbacks: {
+    async redirect({ url, baseUrl }) {
+      if (url.startsWith('/')) return `${baseUrl}${url}`;
+
+      try {
+        const parsedUrl = new URL(url);
+        if (parsedUrl.origin === baseUrl) return url;
+      } catch {}
+
+      return baseUrl;
+    },
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
@@ -65,11 +77,13 @@ export const authOptions = {
       return token;
     },
     async session({ session, token }) {
-      session.user.id = token.id;
-      session.user.role = token.role;
-      session.user.shopId = token.shopId;
-      session.user.shopName = token.shopName;
-      session.user.shopSlug = token.shopSlug;
+      if (session.user) {
+        session.user.id = token.id;
+        session.user.role = token.role;
+        session.user.shopId = token.shopId;
+        session.user.shopName = token.shopName;
+        session.user.shopSlug = token.shopSlug;
+      }
       return session;
     },
   },

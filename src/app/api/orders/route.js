@@ -1,6 +1,8 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
-import { query, insert, transaction } from '@/lib/db';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
+import { query, transaction } from '@/lib/db';
 import { generateOrderNumber } from '@/lib/utils';
 
 /**
@@ -113,6 +115,11 @@ export async function POST(request) {
  */
 export async function GET(request) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session) {
+      return NextResponse.json({ error: 'กรุณาเข้าสู่ระบบ' }, { status: 401 });
+    }
+
     const { searchParams } = new URL(request.url);
     const shopId = searchParams.get('shopId');
     const status = searchParams.get('status');
@@ -120,6 +127,10 @@ export async function GET(request) {
 
     if (!shopId) {
       return NextResponse.json({ error: 'ต้องระบุ shopId' }, { status: 400 });
+    }
+
+    if (session.user.role !== 'admin' && String(session.user.shopId) !== String(shopId)) {
+      return NextResponse.json({ error: 'ไม่มีสิทธิ์ดูออเดอร์ร้านนี้' }, { status: 403 });
     }
 
     let sql = `

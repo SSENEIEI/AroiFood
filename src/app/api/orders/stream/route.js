@@ -1,4 +1,5 @@
 export const dynamic = 'force-dynamic';
+import { getToken } from 'next-auth/jwt';
 import { query } from '@/lib/db';
 
 /**
@@ -15,6 +16,16 @@ export async function GET(request) {
 
   if (!shopId && !orderId) {
     return new Response('ต้องระบุ shopId หรือ orderId', { status: 400 });
+  }
+
+  if (shopId) {
+    const token = await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET });
+    if (!token) {
+      return new Response('กรุณาเข้าสู่ระบบ', { status: 401 });
+    }
+    if (token.role !== 'admin' && String(token.shopId) !== String(shopId)) {
+      return new Response('ไม่มีสิทธิ์ดูออเดอร์ร้านนี้', { status: 403 });
+    }
   }
 
   const encoder = new TextEncoder();

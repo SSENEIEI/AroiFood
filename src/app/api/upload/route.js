@@ -1,6 +1,8 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
 import { put } from '@vercel/blob';
+import { authOptions } from '@/lib/auth';
 import { generateFileName } from '@/lib/utils';
 
 /**
@@ -8,12 +10,22 @@ import { generateFileName } from '@/lib/utils';
  */
 export async function POST(request) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session) {
+      return NextResponse.json({ error: 'กรุณาเข้าสู่ระบบ' }, { status: 401 });
+    }
+
     const formData = await request.formData();
     const file = formData.get('file');
     const type = formData.get('type') || 'menus'; // 'menus' or 'slips'
 
     if (!file) {
       return NextResponse.json({ error: 'ไม่มีไฟล์ที่อัปโหลด' }, { status: 400 });
+    }
+
+    const allowedFolders = ['menus', 'slips', 'logos', 'covers'];
+    if (!allowedFolders.includes(type)) {
+      return NextResponse.json({ error: 'ประเภทการอัปโหลดไม่ถูกต้อง' }, { status: 400 });
     }
 
     // Validate file type

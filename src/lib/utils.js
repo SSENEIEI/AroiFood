@@ -16,14 +16,29 @@ export function formatPrice(amount) {
 
 /**
  * Format วันที่เป็นรูปแบบไทย
+ * รองรับ Date object จาก MySQL ที่อาจถูก shift timezone
  * @param {string|Date} date 
  * @returns {string}
  */
 export function formatDate(date) {
-  return new Date(date).toLocaleDateString('th-TH', {
+  if (!date) return '-';
+  
+  let d;
+  if (date instanceof Date) {
+    // Date object จาก MySQL: ใช้ UTC values เพื่อหลีกเลี่ยง timezone shift
+    d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  } else {
+    // String: แปลงตรงๆ
+    const str = String(date).slice(0, 10);
+    const [y, m, dy] = str.split('-').map(Number);
+    d = new Date(Date.UTC(y, m - 1, dy));
+  }
+  
+  return d.toLocaleDateString('th-TH', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
+    timeZone: 'UTC',
   });
 }
 
@@ -90,10 +105,32 @@ export const SHOP_STATUS = {
 
 /**
  * ตรวจสอบว่า subscription ยังไม่หมดอายุ
+ * รองรับทั้ง Date object จาก MySQL และ string format
+ * ใช้ timezone ประเทศไทย (UTC+7) เป็นหลัก
  */
 export function isSubscriptionActive(expireDate) {
   if (!expireDate) return false;
-  return new Date(expireDate) >= new Date(new Date().toDateString());
+  
+  // แปลง expireDate → YYYY-MM-DD string โดยไม่สนใจ timezone shift
+  let expireDateStr;
+  if (expireDate instanceof Date) {
+    // Date object จาก MySQL: ใช้ UTC values เพื่อหลีกเลี่ยง timezone shift
+    const y = expireDate.getUTCFullYear();
+    const m = String(expireDate.getUTCMonth() + 1).padStart(2, '0');
+    const d = String(expireDate.getUTCDate()).padStart(2, '0');
+    expireDateStr = `${y}-${m}-${d}`;
+  } else {
+    // String format: ตัด T ออกเหลือแค่ YYYY-MM-DD
+    expireDateStr = String(expireDate).slice(0, 10);
+  }
+  
+  // วันที่ปัจจุบัน ใน timezone ไทย (UTC+7)
+  const now = new Date();
+  const thaiNow = new Date(now.getTime() + (7 * 60 * 60 * 1000));
+  const todayStr = thaiNow.toISOString().slice(0, 10);
+  
+  // เทียบ string วันที่ตรงๆ (YYYY-MM-DD >= YYYY-MM-DD)
+  return expireDateStr >= todayStr;
 }
 
 /**

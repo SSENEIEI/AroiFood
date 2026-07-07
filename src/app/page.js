@@ -33,7 +33,7 @@ export default function HomePage() {
             <span className="text-gradient">อัจฉริยะแบบครบวงจร</span>
           </h1>
           <p className="hero-premium-subtitle">
-            เปลี่ยนสมาร์ทโฟนของลูกค้าให้เป็นเมนูและจุดชำระเงิน ลดความวุ่นวายหน้าร้าน 
+            เปลี่ยนสมาร์ทโฟนของลูกค้าให้เป็นเมนูและจุดชำระเงิน ลดความวุ่นวายหน้าร้าน
             บอกลาการต่อคิวที่แสนน่าเบื่อ ด้วยระบบจัดการร้านอาหารที่ใช้งานง่ายที่สุด
           </p>
           <div className="hero-buttons" style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
@@ -122,7 +122,7 @@ export default function HomePage() {
               <h3>สแกน QR สั่งอาหารทันที</h3>
               <p>ลูกค้าสแกน QR Code ที่โต๊ะหรือหน้าร้าน เพื่อดูเมนูสวยงามและกดสั่งอาหารได้ด้วยตัวเอง โดยไม่ต้องโหลดแอปพลิเคชันใดๆ ลดภาระพนักงานรับออเดอร์</p>
             </div>
-            
+
             <div className="feature-card-premium">
               <div className="feature-icon-wrapper"><CreditCard size={28} /></div>
               <h3>ชำระเงินผ่าน PromptPay อัตโนมัติ</h3>
@@ -148,30 +148,59 @@ export default function HomePage() {
       <section style={{ padding: '6rem 0', background: 'var(--bg-secondary)' }}>
         <div className="container text-center">
           <h2 style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>ราคาที่ทุกคนเข้าถึงได้</h2>
-          <p className="mb-xl" style={{ color: 'var(--text-secondary)', fontSize: '1.125rem', maxWidth: '600px', margin: '0 auto' }}>
-            เราเชื่อว่าซอฟต์แวร์ที่ดีไม่จำเป็นต้องแพง ไม่มีหัก GP ไม่มีค่าธรรมเนียมแอบแฝง จ่ายราคาเดียวจบ
+          <p className="mb-xl" style={{ color: 'var(--text-secondary)', fontSize: '1.125rem', maxWidth: '600px', margin: '0 auto 3rem' }}>
+            เราเชื่อว่าซอฟต์แวร์ที่ดีไม่จำเป็นต้องแพง ไม่มีหัก GP ไม่มีค่าธรรมเนียมแอบแฝง ชำระผ่าน Stripe ใช้งานได้ทันที
           </p>
-          
-          <div className="price-card-premium">
-            <div className="price-badge">คุ้มค่าที่สุด</div>
-            <h3 style={{ fontSize: '1.5rem', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>แพ็กเกจ Pro</h3>
-            <div style={{ fontSize: '4rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1, marginBottom: '2rem' }}>
-              ฿50 <span style={{ fontSize: '1.25rem', color: 'var(--text-tertiary)', fontWeight: 500 }}>/ เดือน</span>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem', maxWidth: '720px', margin: '0 auto' }}>
+            {/* แพ็กเกจรายเดือน */}
+            <div className="price-card-premium" style={{ position: 'relative' }}>
+              <h3 style={{ fontSize: '1.25rem', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>รายเดือน</h3>
+              <div style={{ fontSize: '3.5rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1, marginBottom: '0.25rem' }}>
+                ฿50
+              </div>
+              <div style={{ fontSize: '1rem', color: 'var(--text-tertiary)', fontWeight: 500, marginBottom: '2rem' }}>/ เดือน (30 วัน)</div>
+
+              <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 2rem 0', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={18} color="var(--success-500)" /> <span>ออเดอร์ & เมนู <b>ไม่จำกัด</b></span></li>
+                <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={18} color="var(--success-500)" /> <span>PromptPay QR อัตโนมัติ</span></li>
+                <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={18} color="var(--success-500)" /> <span>Dashboard & ระบบเรียกคิว</span></li>
+                <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={18} color="var(--success-500)" /> <span>Support ตลอดอายุใช้งาน</span></li>
+              </ul>
+
+              <Link href="/register" className="btn btn-secondary btn-lg btn-full" style={{ fontSize: '1rem' }}>
+                เริ่มต้นใช้งานฟรี 7 วัน
+              </Link>
             </div>
-            
-            <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 2.5rem 0', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={20} color="var(--success-500)" /> <span>รองรับออเดอร์ <b>ไม่จำกัดจำนวน</b></span></li>
-              <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={20} color="var(--success-500)" /> <span>เพิ่มเมนูอาหาร <b>ไม่จำกัด</b></span></li>
-              <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={20} color="var(--success-500)" /> <span>ระบบ QR Code PromptPay อัตโนมัติ</span></li>
-              <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={20} color="var(--success-500)" /> <span>Dashboard รายงานผล Real-time</span></li>
-              <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={20} color="var(--success-500)" /> <span>ระบบจัดคิว และแจ้งเตือนลูกค้า</span></li>
-              <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={20} color="var(--success-500)" /> <span>Support ให้ความช่วยเหลือ 24 ชม.</span></li>
-            </ul>
-            
-            <Link href="/register" className="btn btn-primary btn-lg btn-full" style={{ fontSize: '1.125rem' }}>
-              สมัครสมาชิกเลย (ฟรี 7 วัน)
-            </Link>
+
+            {/* แพ็กเกจรายปี */}
+            <div className="price-card-premium" style={{ position: 'relative', border: '2px solid var(--primary-500)' }}>
+              <div className="price-badge">⭐ ประหยัดสุด</div>
+              <h3 style={{ fontSize: '1.25rem', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>รายปี</h3>
+              <div style={{ fontSize: '3.5rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1, marginBottom: '0.25rem' }}>
+                ฿500
+              </div>
+              <div style={{ fontSize: '1rem', color: 'var(--text-tertiary)', fontWeight: 500, marginBottom: '0.5rem' }}>/ ปี (365 วัน)</div>
+              <div style={{ fontSize: '0.875rem', color: 'var(--success-600)', fontWeight: 600, marginBottom: '1.5rem' }}>
+                ✨ ประหยัด ฿100 เทียบกับรายเดือน
+              </div>
+
+              <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 2rem 0', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={18} color="var(--success-500)" /> <span>ออเดอร์ & เมนู <b>ไม่จำกัด</b></span></li>
+                <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={18} color="var(--success-500)" /> <span>PromptPay QR อัตโนมัติ</span></li>
+                <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={18} color="var(--success-500)" /> <span>Dashboard & ระบบเรียกคิว</span></li>
+                <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={18} color="var(--success-500)" /> <span>Support ตลอดอายุใช้งาน</span></li>
+              </ul>
+
+              <Link href="/register" className="btn btn-primary btn-lg btn-full" style={{ fontSize: '1rem' }}>
+                เริ่มต้นใช้งานฟรี 7 วัน
+              </Link>
+            </div>
           </div>
+
+          <p style={{ marginTop: '2rem', fontSize: '0.875rem', color: 'var(--text-tertiary)' }}>
+            🔒 ชำระเงินปลอดภัยผ่าน Stripe (PromptPay / บัตรเครดิต) — ใช้งานได้ทันทีหลังชำระเงินสำเร็จ ไม่ต้องรออนุมัติ
+          </p>
         </div>
       </section>
 
@@ -186,7 +215,7 @@ export default function HomePage() {
               AroiFood แพลตฟอร์มบริหารจัดการร้านอาหารยุคใหม่ ช่วยเพิ่มยอดขาย ลดต้นทุน และยกระดับประสบการณ์ของลูกค้าอย่างแท้จริง
             </p>
           </div>
-          
+
           <div className="footer-col">
             <h4>บริการของเรา</h4>
             <ul className="footer-links">

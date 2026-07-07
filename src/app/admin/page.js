@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { formatPrice, formatDate } from '@/lib/utils';
+import { formatPrice, formatDate, isSubscriptionActive } from '@/lib/utils';
 import { Store, CheckCircle, CircleDollarSign, Clock, MessageCircle, Send, X } from 'lucide-react';
 
 export default function AdminDashboardPage() {
@@ -263,7 +263,7 @@ export default function AdminDashboardPage() {
               </thead>
               <tbody>
                 {shops?.map(shop => {
-                  const isExpired = new Date(shop.subscription_expire_date) < new Date();
+                  const isExpired = !isSubscriptionActive(shop.subscription_expire_date);
                   return (
                     <tr key={shop.id}>
                       <td>

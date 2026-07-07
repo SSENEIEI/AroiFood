@@ -101,7 +101,8 @@ function SubscriptionContent() {
         </div>
         <div className="card-body">
           <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', textAlign: 'center' }}>
-            ชำระเงินผ่าน Stripe — รองรับ PromptPay และบัตรเครดิต/เดบิต
+            ชำระเงินผ่าน Stripe — รองรับ PromptPay และบัตรเครดิต/เดบิต<br />
+            <span style={{ fontSize: '0.875rem', color: 'var(--success-600)' }}>✨ ชำระเงินสำเร็จ ใช้งานได้ทันที ไม่ต้องรออนุมัติ</span>
           </p>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>

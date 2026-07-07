@@ -4,6 +4,8 @@ import bcrypt from 'bcryptjs';
 import { query, insert, transaction } from '@/lib/db';
 import { generateSlug } from '@/lib/utils';
 import { initDatabase } from '@/lib/db-init';
+import { rateLimit } from '@/lib/rate-limit';
+import DOMPurify from 'isomorphic-dompurify';
 
 // Flag to track if DB has been initialized
 let dbInitialized = false;
@@ -25,6 +27,18 @@ export async function POST(request) {
 
     const body = await request.json();
     const { name, email, password, shopName, shopDescription, promptpayId, promptpayName } = body;
+
+    // Rate Limiting (จำกัด 3 ครั้งต่อ 15 นาที สำหรับการสมัคร)
+    const { isRateLimited } = rateLimit(request, 3, 15 * 60 * 1000);
+    if (isRateLimited) {
+      return NextResponse.json({ error: 'ส่งคำขอมากเกินไป กรุณาลองใหม่ในอีก 15 นาที' }, { status: 429 });
+    }
+
+    // Input Sanitization (ป้องกัน XSS)
+    const safeName = DOMPurify.sanitize(name?.trim() || '');
+    const safeShopName = DOMPurify.sanitize(shopName?.trim() || '');
+    const safeDescription = DOMPurify.sanitize(shopDescription?.trim() || '');
+    const safePromptpayName = DOMPurify.sanitize(promptpayName?.trim() || '');
 
     // Validation
     if (!name || !email || !password || !shopName) {
@@ -59,7 +73,7 @@ export async function POST(request) {
       // 1. สร้าง user ก่อน (ยังไม่มี shop_id)
       const [userResult] = await conn.execute(
         'INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)',
-        [name, email, hashedPassword, 'owner']
+        [safeName, email, hashedPassword, 'owner']
       );
       const userId = userResult.insertId;
 
@@ -67,7 +81,7 @@ export async function POST(request) {
       const [shopResult] = await conn.execute(
         `INSERT INTO shops (owner_id, name, slug, description, promptpay_id, promptpay_name, subscription_expire_date) 
          VALUES (?, ?, ?, ?, ?, ?, DATE_ADD(CURDATE(), INTERVAL 7 DAY))`,
-        [userId, shopName, slug, shopDescription || null, promptpayId || null, promptpayName || null]
+        [userId, safeShopName, slug, safeDescription || null, promptpayId || null, safePromptpayName || null]
       );
       const shopId = shopResult.insertId;
 

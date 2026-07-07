@@ -4,6 +4,8 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { query, transaction } from '@/lib/db';
 import { generateOrderNumber } from '@/lib/utils';
+import { rateLimit } from '@/lib/rate-limit';
+import DOMPurify from 'isomorphic-dompurify';
 
 /**
  * POST /api/orders — สร้างออเดอร์ใหม่ (ลูกค้า)
@@ -12,6 +14,17 @@ export async function POST(request) {
   try {
     const body = await request.json();
     const { shopId, items, customerName, customerPhone, notes } = body;
+
+    // Rate Limiting (จำกัด 10 ครั้งต่อ 1 นาที สำหรับการสั่งอาหาร ป้องกันการ spam)
+    const { isRateLimited } = rateLimit(request, 10, 60 * 1000);
+    if (isRateLimited) {
+      return NextResponse.json({ error: 'คุณสั่งอาหารบ่อยเกินไป กรุณารอสักครู่' }, { status: 429 });
+    }
+
+    // Input Sanitization (ป้องกัน XSS จากข้อมูลที่ลูกค้ากรอก)
+    const safeCustomerName = DOMPurify.sanitize(customerName?.trim() || '');
+    const safeNotes = DOMPurify.sanitize(notes?.trim() || '');
+    const safeCustomerPhone = customerPhone?.replace(/[^\d-]/g, '') || ''; // อนุญาตเฉพาะตัวเลขและขีด
 
     if (!shopId || !items || items.length === 0) {
       return NextResponse.json(
@@ -62,7 +75,7 @@ export async function POST(request) {
         menuName: menu.name,
         unitPrice: menu.price,
         quantity,
-        specialInstructions: item.specialInstructions || null,
+        specialInstructions: DOMPurify.sanitize(item.specialInstructions?.trim() || ''),
       });
     }
 
@@ -79,7 +92,7 @@ export async function POST(request) {
       const [orderResult] = await conn.execute(
         `INSERT INTO orders (shop_id, order_number, customer_name, customer_phone, total_amount, status, notes, order_date) 
          VALUES (?, ?, ?, ?, ?, 'pending_payment', ?, CURDATE())`,
-        [shopId, orderNumber, customerName || null, customerPhone || null, totalAmount, notes || null]
+        [shopId, orderNumber, safeCustomerName || null, safeCustomerPhone || null, totalAmount, safeNotes || null]
       );
       const orderId = orderResult.insertId;
 

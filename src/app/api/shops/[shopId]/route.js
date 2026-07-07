@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { query, queryOne } from '@/lib/db';
 import { generateSlug } from '@/lib/utils';
+import DOMPurify from 'isomorphic-dompurify';
 
 function getSlugPrefix(text) {
   return text
@@ -99,10 +100,22 @@ export async function PUT(request, { params }) {
     const updates = [];
     const values = [];
 
-    if (name !== undefined) { updates.push('name = ?'); values.push(name); }
-    if (description !== undefined) { updates.push('description = ?'); values.push(description); }
-    if (promptpayId !== undefined) { updates.push('promptpay_id = ?'); values.push(promptpayId); }
-    if (promptpayName !== undefined) { updates.push('promptpay_name = ?'); values.push(promptpayName); }
+    if (name !== undefined) { 
+      updates.push('name = ?'); 
+      values.push(DOMPurify.sanitize(name.trim())); 
+    }
+    if (description !== undefined) { 
+      updates.push('description = ?'); 
+      values.push(DOMPurify.sanitize(description.trim())); 
+    }
+    if (promptpayId !== undefined) { 
+      updates.push('promptpay_id = ?'); 
+      values.push(promptpayId.replace(/[^\d-]/g, '')); 
+    }
+    if (promptpayName !== undefined) { 
+      updates.push('promptpay_name = ?'); 
+      values.push(DOMPurify.sanitize(promptpayName.trim())); 
+    }
     if (isOpen !== undefined) { updates.push('is_open = ?'); values.push(isOpen); }
     if (logoUrl !== undefined) { updates.push('logo_url = ?'); values.push(logoUrl); }
     if (coverUrl !== undefined) { updates.push('cover_url = ?'); values.push(coverUrl); }

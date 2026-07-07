@@ -44,16 +44,15 @@ function LoginForm() {
           showConfirmButton: false
         });
 
-        // ดึง session เพื่อเช็ค role
+        // ดึง session เพื่อเช็ค role แล้ว hard redirect เพื่อให้ session โหลดใหม่สมบูรณ์
         const sessionRes = await fetch('/api/auth/session');
         const session = await sessionRes.json();
 
         if (session?.user?.role === 'admin') {
-          router.push('/admin');
+          window.location.href = '/admin';
         } else {
-          router.push(callbackUrl);
+          window.location.href = '/dashboard';
         }
-        router.refresh();
       }
     } catch (err) {
       Swal.fire({
@@ -106,7 +105,12 @@ function LoginForm() {
             </div>
 
             <div className="form-group">
-              <label className="form-label">รหัสผ่าน</label>
+              <label className="form-label" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                รหัสผ่าน
+                <Link href="/forgot-password" style={{ fontSize: '0.8rem', fontWeight: 400, color: 'var(--primary-600)' }}>
+                  ลืมรหัสผ่าน?
+                </Link>
+              </label>
               <input
                 type="password"
                 className="form-input"

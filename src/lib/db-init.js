@@ -23,6 +23,8 @@ export async function initDatabase() {
         role ENUM('admin', 'owner', 'staff') NOT NULL DEFAULT 'owner',
         shop_id INT DEFAULT NULL,
         is_active BOOLEAN DEFAULT true,
+        reset_token VARCHAR(255) DEFAULT NULL,
+        reset_token_expires DATETIME DEFAULT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         INDEX idx_email (email),

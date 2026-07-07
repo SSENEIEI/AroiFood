@@ -21,6 +21,8 @@ export async function middleware(request) {
     pathname === '/' ||
     pathname === '/login' ||
     pathname === '/register' ||
+    pathname === '/forgot-password' ||
+    pathname === '/reset-password' ||
     pathname.startsWith('/_next') ||
     pathname.startsWith('/uploads') ||
     pathname === '/favicon.ico' ||

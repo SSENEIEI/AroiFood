@@ -1,7 +1,6 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
-import { writeFile, mkdir } from 'fs/promises';
-import path from 'path';
+import { put } from '@vercel/blob';
 import { generateFileName } from '@/lib/utils';
 
 /**
@@ -34,23 +33,16 @@ export async function POST(request) {
       );
     }
 
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
-
     const fileName = generateFileName(file.name);
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads', type);
 
-    // สร้างโฟลเดอร์ถ้ายังไม่มี
-    await mkdir(uploadDir, { recursive: true });
-
-    const filePath = path.join(uploadDir, fileName);
-    await writeFile(filePath, buffer);
-
-    const url = `/uploads/${type}/${fileName}`;
+    // อัปโหลดไปยัง Vercel Blob โดยจัดเก็บแยกตาม type
+    const blob = await put(`${type}/${fileName}`, file, {
+      access: 'public',
+    });
 
     return NextResponse.json({
       success: true,
-      data: { url, fileName },
+      data: { url: blob.url, fileName },
     });
   } catch (error) {
     console.error('Upload error:', error);

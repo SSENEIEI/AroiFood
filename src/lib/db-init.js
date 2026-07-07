@@ -60,6 +60,17 @@ export async function initDatabase() {
     // อัปเดต users FK หลังจากสร้าง shops แล้ว
     // (ข้าม FK constraint เพราะเป็น circular reference — ใช้ INDEX แทน)
 
+    // ตาราง shop_slug_aliases (เก็บ slug เก่าเพื่อไม่ให้ QR/link เดิมพังหลังเปลี่ยนชื่อร้าน)
+    await connection.execute(`
+      CREATE TABLE IF NOT EXISTS shop_slug_aliases (
+        slug VARCHAR(100) PRIMARY KEY,
+        shop_id INT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_shop_id (shop_id),
+        FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
     // ตาราง menu_categories (หมวดหมู่เมนู)
     await connection.execute(`
       CREATE TABLE IF NOT EXISTS menu_categories (

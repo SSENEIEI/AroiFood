@@ -58,7 +58,23 @@ export default function DashboardSettingsPage() {
         body: JSON.stringify(form),
       });
       
+      const result = await res.json().catch(() => ({}));
+
       if (res.ok) {
+        if (result.data) {
+          setShop(result.data);
+          setForm({
+            name: result.data.name,
+            description: result.data.description || '',
+            promptpayId: result.data.promptpay_id || '',
+            promptpayName: result.data.promptpay_name || '',
+            isOpen: result.data.is_open,
+          });
+          window.dispatchEvent(new CustomEvent('shop-updated', { detail: result.data }));
+        } else {
+          await fetchShop();
+        }
+
         Swal.fire({
           icon: 'success',
           title: 'สำเร็จ',
@@ -67,16 +83,10 @@ export default function DashboardSettingsPage() {
           showConfirmButton: false,
         });
       } else {
-        let err;
-        try {
-          err = await res.json();
-        } catch(e) {
-          err = { error: 'เซิร์ฟเวอร์ไม่ตอบสนองรูปแบบที่ถูกต้อง' };
-        }
         Swal.fire({
           icon: 'error',
           title: 'พบข้อผิดพลาด',
-          text: err.error || 'เกิดข้อผิดพลาด',
+          text: result.error || 'เกิดข้อผิดพลาด',
         });
       }
     } catch (err) {
@@ -204,6 +214,7 @@ export default function DashboardSettingsPage() {
             
             <div style={{ background: 'white', padding: '1rem', display: 'inline-block', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-sm)', marginBottom: '1.5rem' }}>
               <QRCodeSVG 
+                key={shopUrl}
                 id="shop-qr-code"
                 value={shopUrl} 
                 size={200}

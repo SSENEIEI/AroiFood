@@ -3,16 +3,51 @@
 import { useSession, signOut } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import AuthProvider from '@/components/AuthProvider';
-import { LayoutDashboard, ClipboardList, Utensils, Settings, CreditCard, Store, User, LogOut, Menu } from 'lucide-react';
+import { LayoutDashboard, ClipboardList, Utensils, Settings, CreditCard, User, LogOut, Menu } from 'lucide-react';
 import ChatWidget from '@/components/ChatWidget';
 
 function DashboardLayoutInner({ children }) {
   const { data: session } = useSession();
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [shopName, setShopName] = useState('');
+
+  useEffect(() => {
+    if (!session?.user?.shopId) return;
+
+    let cancelled = false;
+
+    async function fetchShopName() {
+      try {
+        const res = await fetch(`/api/shops/${session.user.shopId}`, { cache: 'no-store' });
+        const data = await res.json();
+
+        if (!cancelled && data.data?.name) {
+          setShopName(data.data.name);
+        }
+      } catch (err) {
+        if (!cancelled) setShopName(session.user.shopName || '');
+      }
+    }
+
+    function handleShopUpdated(event) {
+      if (event.detail?.name) {
+        setShopName(event.detail.name);
+      } else {
+        fetchShopName();
+      }
+    }
+
+    fetchShopName();
+    window.addEventListener('shop-updated', handleShopUpdated);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('shop-updated', handleShopUpdated);
+    };
+  }, [session?.user?.shopId, session?.user?.shopName]);
 
   const links = [
     { href: '/dashboard', label: 'ภาพรวม', icon: <LayoutDashboard size={20} /> },
@@ -40,7 +75,7 @@ function DashboardLayoutInner({ children }) {
 
         {session?.user && (
           <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border-light)' }}>
-            <div className="sidebar-shop-name">{session.user.shopName || 'ร้านค้า'}</div>
+            <div className="sidebar-shop-name">{shopName || session.user.shopName || 'ร้านค้า'}</div>
             <div className="sidebar-shop-role" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
               <User size={14} /> {session.user.name}
             </div>

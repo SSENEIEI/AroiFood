@@ -4,6 +4,24 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { query, insert } from '@/lib/db';
 
+let slugAliasTableReady;
+
+async function ensureSlugAliasTable() {
+  if (!slugAliasTableReady) {
+    slugAliasTableReady = query(`
+      CREATE TABLE IF NOT EXISTS shop_slug_aliases (
+        slug VARCHAR(100) PRIMARY KEY,
+        shop_id INT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_shop_id (shop_id),
+        FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+  }
+
+  return slugAliasTableReady;
+}
+
 /**
  * GET /api/menus?shopSlug=xxx — ดูเมนูร้านค้า (Public)
  * GET /api/menus?shopId=xxx — ดูเมนูร้านค้า (Dashboard)
@@ -18,8 +36,11 @@ export async function GET(request) {
     let whereValues = [];
 
     if (shopSlug) {
-      whereClause = 'WHERE s.slug = ?';
-      whereValues = [shopSlug];
+      await ensureSlugAliasTable();
+      whereClause = `WHERE s.slug = ? OR s.id = (
+        SELECT shop_id FROM shop_slug_aliases WHERE slug = ? LIMIT 1
+      )`;
+      whereValues = [shopSlug, shopSlug];
     } else if (shopId) {
       const session = await getServerSession(authOptions);
       if (!session) {

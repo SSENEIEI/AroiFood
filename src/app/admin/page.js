@@ -136,36 +136,43 @@ export default function AdminDashboardPage() {
   if (loading) return <div className="loading-overlay"><div className="spinner" /></div>;
 
   return (
-    <div className="animate-fadeIn">
+    <div className="animate-fadeIn" style={{ maxWidth: '1400px', margin: '0 auto' }}>
+      <div style={{ marginBottom: '2rem' }}>
+        <h1 style={{ fontSize: '2rem', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>Admin Dashboard</h1>
+        <p style={{ color: 'var(--text-secondary)' }}>ภาพรวมระบบ การจัดการร้านค้า และการชำระเงิน</p>
+      </div>
+
       {/* Overview Stats */}
-      <div className="stats-grid mb-xl">
+      <div className="stats-grid mb-xl" style={{ gap: '1.5rem' }}>
         <div className="stat-card">
-          <div className="stat-card-icon"><Store size={24} /></div>
+          <div className="stat-card-icon" style={{ background: 'var(--info-50)', color: 'var(--info-600)' }}><Store size={24} /></div>
           <div className="stat-card-value">{stats?.totalShops}</div>
           <div className="stat-card-label">ร้านค้าทั้งหมด</div>
         </div>
         <div className="stat-card">
-          <div className="stat-card-icon"><CheckCircle size={24} /></div>
+          <div className="stat-card-icon" style={{ background: 'var(--success-50)', color: 'var(--success-600)' }}><CheckCircle size={24} /></div>
           <div className="stat-card-value">{stats?.activeShops}</div>
           <div className="stat-card-label">ร้านที่ใช้งานได้</div>
         </div>
         <div className="stat-card">
-          <div className="stat-card-icon"><CircleDollarSign size={24} /></div>
+          <div className="stat-card-icon" style={{ background: 'var(--primary-50)', color: 'var(--primary-600)' }}><CircleDollarSign size={24} /></div>
           <div className="stat-card-value">{formatPrice(stats?.totalRevenue)}</div>
           <div className="stat-card-label">รายได้รวม (ค่าเช่า)</div>
         </div>
-        <div className="stat-card" style={stats?.pendingTransactions > 0 ? { border: '2px solid var(--warning-500)', background: 'var(--warning-50)' } : {}}>
-          <div className="stat-card-icon"><Clock size={24} /></div>
-          <div className="stat-card-value text-warning-600">{stats?.pendingTransactions}</div>
+        <div className="stat-card" style={stats?.pendingTransactions > 0 ? { border: '1px solid var(--warning-400)', background: 'var(--warning-50)' } : {}}>
+          <div className="stat-card-icon" style={{ background: stats?.pendingTransactions > 0 ? 'var(--warning-100)' : 'var(--gray-100)', color: stats?.pendingTransactions > 0 ? 'var(--warning-600)' : 'var(--gray-500)' }}><Clock size={24} /></div>
+          <div className="stat-card-value" style={{ color: stats?.pendingTransactions > 0 ? 'var(--warning-700)' : 'var(--text-primary)' }}>{stats?.pendingTransactions}</div>
           <div className="stat-card-label">รอตรวจสลิปค่าเช่า</div>
         </div>
       </div>
 
-      <div className="grid grid-2 gap-xl">
+      <div className="grid grid-2 gap-xl" style={{ gap: '2rem' }}>
         {/* Pending Transactions */}
         <div className="card">
-          <div className="card-header">การโอนเงินล่าสุด (ค่าเช่า)</div>
-          <div className="table-container bg-white">
+          <div className="card-header" style={{ padding: '1.5rem', borderBottom: '1px solid var(--border-light)', background: 'var(--bg-secondary)', fontWeight: 700 }}>
+            การโอนเงินล่าสุด (ค่าเช่า)
+          </div>
+          <div className="table-container">
             <table className="table" style={{ fontSize: '0.875rem' }}>
               <thead>
                 <tr>
@@ -206,8 +213,10 @@ export default function AdminDashboardPage() {
 
         {/* Support Chats */}
         <div className="card" style={{ gridColumn: '1 / -1' }}>
-          <div className="card-header">ข้อความติดต่อจากร้านค้า</div>
-          <div className="table-container bg-white">
+          <div className="card-header" style={{ padding: '1.5rem', borderBottom: '1px solid var(--border-light)', background: 'var(--bg-secondary)', fontWeight: 700 }}>
+            ข้อความติดต่อจากร้านค้า
+          </div>
+          <div className="table-container">
             <table className="table" style={{ fontSize: '0.875rem' }}>
               <thead>
                 <tr>
@@ -242,16 +251,17 @@ export default function AdminDashboardPage() {
                       ยังไม่มีข้อความติดต่อ
                     </td>
                   </tr>
-                )}
               </tbody>
             </table>
           </div>
         </div>
 
         {/* Shops Management */}
-        <div className="card">
-          <div className="card-header">จัดการร้านค้า</div>
-          <div className="table-container bg-white">
+        <div className="card" style={{ gridColumn: '1 / -1' }}>
+          <div className="card-header" style={{ padding: '1.5rem', borderBottom: '1px solid var(--border-light)', background: 'var(--bg-secondary)', fontWeight: 700 }}>
+            ร้านค้าทั้งหมด
+          </div>
+          <div className="table-container">
             <table className="table" style={{ fontSize: '0.875rem' }}>
               <thead>
                 <tr>

@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { formatPrice } from '@/lib/utils';
-import { UtensilsCrossed, ChefHat, Camera } from 'lucide-react';
+import { UtensilsCrossed, ChefHat, Camera, Star } from 'lucide-react';
 
 export default function DashboardMenuPage() {
   const { data: session } = useSession();
@@ -19,6 +19,7 @@ export default function DashboardMenuPage() {
     price: '',
     categoryId: '',
     isAvailable: true,
+    isRecommended: false,
     imageFile: null,
     imagePreview: '',
   });
@@ -54,6 +55,7 @@ export default function DashboardMenuPage() {
         price: menu.price,
         categoryId: menu.category_id || '',
         isAvailable: menu.is_available,
+        isRecommended: !!menu.is_recommended,
         imageFile: null,
         imagePreview: menu.image_url || '',
       });
@@ -65,6 +67,7 @@ export default function DashboardMenuPage() {
         price: '',
         categoryId: categories[0]?.id || '',
         isAvailable: true,
+        isRecommended: false,
         imageFile: null,
         imagePreview: '',
       });
@@ -112,6 +115,7 @@ export default function DashboardMenuPage() {
         price: form.price,
         categoryId: form.categoryId || null,
         isAvailable: form.isAvailable,
+        isRecommended: form.isRecommended,
         imageUrl,
       };
 
@@ -154,6 +158,17 @@ export default function DashboardMenuPage() {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ isAvailable: !menu.is_available }),
+      });
+      fetchMenus();
+    } catch (err) {}
+  };
+
+  const handleToggleRecommended = async (menu) => {
+    try {
+      await fetch(`/api/menus/${menu.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isRecommended: !menu.is_recommended }),
       });
       fetchMenus();
     } catch (err) {}
@@ -203,7 +218,10 @@ export default function DashboardMenuPage() {
                     )}
                   </td>
                   <td>
-                    <div style={{ fontWeight: 500 }}>{menu.name}</div>
+                    <div style={{ fontWeight: 500, display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
+                      {menu.name}
+                      {menu.is_recommended ? <Star size={14} fill="var(--warning-500)" color="var(--warning-500)" /> : null}
+                    </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>{menu.description}</div>
                   </td>
                   <td>{menu.category_name || '-'}</td>
@@ -218,7 +236,15 @@ export default function DashboardMenuPage() {
                     </button>
                   </td>
                   <td style={{ textAlign: 'right' }}>
-                    <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
+                    <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end', alignItems: 'center' }}>
+                      <button 
+                        className="btn btn-ghost btn-sm" 
+                        onClick={() => handleToggleRecommended(menu)}
+                        title="ตั้งเป็นเมนูแนะนำ"
+                        style={{ padding: '0.25rem', color: menu.is_recommended ? 'var(--warning-500)' : 'var(--text-tertiary)' }}
+                      >
+                        <Star size={18} fill={menu.is_recommended ? "currentColor" : "none"} />
+                      </button>
                       <button className="btn btn-secondary btn-sm" onClick={() => handleOpenModal(menu)}>แก้ไข</button>
                       <button className="btn btn-ghost btn-sm text-danger" onClick={() => handleDelete(menu.id)}>ลบ</button>
                     </div>
@@ -278,9 +304,17 @@ export default function DashboardMenuPage() {
                   </div>
                 </div>
 
-                <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <input type="checkbox" id="isAvail" checked={form.isAvailable} onChange={e => setForm({...form, isAvailable: e.target.checked})} />
-                  <label htmlFor="isAvail">เปิดขายทันที</label>
+                <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <input type="checkbox" id="isAvail" checked={form.isAvailable} onChange={e => setForm({...form, isAvailable: e.target.checked})} />
+                    <label htmlFor="isAvail">เปิดขายทันที</label>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <input type="checkbox" id="isRecom" checked={form.isRecommended} onChange={e => setForm({...form, isRecommended: e.target.checked})} />
+                    <label htmlFor="isRecom" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                      <Star size={14} fill="var(--warning-500)" color="var(--warning-500)" /> ตั้งเป็นเมนูแนะนำ
+                    </label>
+                  </div>
                 </div>
 
               </div>

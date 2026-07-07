@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useCart } from '@/hooks/useCart';
 import { formatPrice } from '@/lib/utils';
-import { UtensilsCrossed, Store, ShoppingCart, FileText, Frown, Lock } from 'lucide-react';
+import { UtensilsCrossed, Store, ShoppingCart, FileText, Frown, Lock, Star } from 'lucide-react';
 
 export default function ShopMenuPage() {
   const params = useParams();
@@ -165,7 +165,14 @@ export default function ShopMenuPage() {
                   {!menu.image_url && <Store size={32} color="var(--primary-400)" />}
                 </div>
                 <div className="menu-card-body">
-                  <div className="menu-card-name">{menu.name}</div>
+                  <div className="menu-card-name" style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.5rem' }}>
+                    <span>{menu.name}</span>
+                    {menu.is_recommended ? (
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.65rem', background: '#fef3c7', color: '#b45309', padding: '0.125rem 0.375rem', borderRadius: '1rem', fontWeight: 600, whiteSpace: 'nowrap', marginTop: '0.125rem' }}>
+                        <Star size={10} fill="currentColor" /> แนะนำ
+                      </span>
+                    ) : null}
+                  </div>
                   {menu.description && (
                     <p style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginBottom: '0.25rem' }}>
                       {menu.description}

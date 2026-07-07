@@ -27,7 +27,7 @@ export async function PUT(request, { params }) {
       return NextResponse.json({ error: 'ไม่พบเมนูนี้' }, { status: 404 });
     }
 
-    const { name, description, price, categoryId, imageUrl, isAvailable, sortOrder } = body;
+    const { name, description, price, categoryId, imageUrl, isAvailable, sortOrder, isRecommended } = body;
     const updates = [];
     const values = [];
 
@@ -38,6 +38,7 @@ export async function PUT(request, { params }) {
     if (imageUrl !== undefined) { updates.push('image_url = ?'); values.push(imageUrl); }
     if (isAvailable !== undefined) { updates.push('is_available = ?'); values.push(isAvailable); }
     if (sortOrder !== undefined) { updates.push('sort_order = ?'); values.push(sortOrder); }
+    if (isRecommended !== undefined) { updates.push('is_recommended = ?'); values.push(isRecommended); }
 
     if (updates.length === 0) {
       return NextResponse.json({ error: 'ไม่มีข้อมูลที่ต้องอัปเดต' }, { status: 400 });

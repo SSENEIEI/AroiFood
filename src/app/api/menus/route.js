@@ -54,7 +54,7 @@ export async function GET(request) {
        FROM menus m 
        LEFT JOIN menu_categories mc ON m.category_id = mc.id 
        WHERE m.shop_id = ? ${onlyAvailable}
-       ORDER BY m.sort_order ASC, m.created_at DESC`,
+       ORDER BY m.is_recommended DESC, m.sort_order ASC, m.created_at DESC`,
       [shop.id]
     );
 
@@ -82,15 +82,15 @@ export async function POST(request) {
     }
 
     const body = await request.json();
-    const { name, description, price, categoryId, imageUrl, isAvailable } = body;
+    const { name, description, price, categoryId, imageUrl, isAvailable, isRecommended } = body;
 
     if (!name || price === undefined) {
       return NextResponse.json({ error: 'กรุณากรอกชื่อเมนูและราคา' }, { status: 400 });
     }
 
     const menuId = await insert(
-      `INSERT INTO menus (shop_id, category_id, name, description, price, image_url, is_available) 
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO menus (shop_id, category_id, name, description, price, image_url, is_available, is_recommended) 
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         session.user.shopId,
         categoryId || null,
@@ -99,6 +99,7 @@ export async function POST(request) {
         parseFloat(price),
         imageUrl || null,
         isAvailable !== false,
+        isRecommended === true,
       ]
     );
 

@@ -29,6 +29,7 @@ export async function middleware(request) {
     pathname.startsWith('/q/') ||
     pathname.startsWith('/api/auth') ||
     pathname.startsWith('/api/debug-session') ||
+    pathname.startsWith('/api/uploads') ||
     pathname.startsWith('/api/menus') ||
     (pathname === '/api/orders/stream' && request.nextUrl.searchParams.has('orderId') && !request.nextUrl.searchParams.has('shopId')) ||
     pathname.startsWith('/api/orders') && request.method === 'POST' ||

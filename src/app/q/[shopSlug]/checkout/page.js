@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { formatPrice } from '@/lib/utils';
+import { prepareImageForUpload } from '@/lib/client-image';
 import { ClipboardList, CreditCard, Store, AlertTriangle, Paperclip, Camera, CheckCircle, FileText } from 'lucide-react';
 
 export default function CheckoutPage() {
@@ -48,11 +49,18 @@ export default function CheckoutPage() {
     }
   }
 
-  function handleSlipChange(e) {
+  async function handleSlipChange(e) {
     const file = e.target.files[0];
     if (file) {
-      setSlipFile(file);
-      setSlipPreview(URL.createObjectURL(file));
+      try {
+        const preparedFile = await prepareImageForUpload(file);
+        setSlipFile(preparedFile);
+        setSlipPreview(URL.createObjectURL(preparedFile));
+        setError('');
+      } catch (err) {
+        e.target.value = '';
+        setError(err.message || 'ไม่สามารถเตรียมรูปภาพได้');
+      }
     }
   }
 

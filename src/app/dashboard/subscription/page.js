@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { formatPrice, formatDate, isSubscriptionActive } from '@/lib/utils';
+import { prepareImageForUpload } from '@/lib/client-image';
 import { CheckCircle, AlertTriangle, Camera } from 'lucide-react';
 import Swal from 'sweetalert2';
 
@@ -49,11 +50,21 @@ export default function DashboardSubscriptionPage() {
     }
   }
 
-  const handleSlipChange = (e) => {
+  const handleSlipChange = async (e) => {
     const file = e.target.files[0];
     if (file) {
-      setSlipFile(file);
-      setSlipPreview(URL.createObjectURL(file));
+      try {
+        const preparedFile = await prepareImageForUpload(file);
+        setSlipFile(preparedFile);
+        setSlipPreview(URL.createObjectURL(preparedFile));
+      } catch (err) {
+        e.target.value = '';
+        await Swal.fire({
+          icon: 'error',
+          title: 'พบข้อผิดพลาด',
+          text: err.message || 'ไม่สามารถเตรียมรูปภาพได้',
+        });
+      }
     }
   };
 

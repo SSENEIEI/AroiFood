@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { UploadError, uploadImageToBlob } from '@/lib/blob-upload';
+import { UploadError, uploadImageFile } from '@/lib/upload-storage';
 
 /**
  * POST /api/upload — อัปโหลดรูปภาพ (เมนู/โลโก้)
@@ -18,8 +18,7 @@ export async function POST(request) {
     const file = formData.get('file');
     const type = formData.get('type') || 'menus'; // 'menus' or 'slips'
 
-    // อัปโหลดไปยัง Vercel Blob โดยจัดเก็บแยกตาม type
-    const uploaded = await uploadImageToBlob(file, type);
+    const uploaded = await uploadImageFile(file, type);
 
     return NextResponse.json({
       success: true,

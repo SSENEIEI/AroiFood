@@ -183,6 +183,21 @@ export async function initDatabase() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
 
+    // ตาราง uploads สำหรับเก็บรูปเมนูและสลิปในฐานข้อมูล
+    await connection.execute(`
+      CREATE TABLE IF NOT EXISTS uploads (
+        id VARCHAR(36) PRIMARY KEY,
+        folder VARCHAR(50) NOT NULL,
+        file_name VARCHAR(255) NOT NULL,
+        content_type VARCHAR(100) NOT NULL,
+        file_size INT NOT NULL,
+        data LONGBLOB NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_folder (folder),
+        INDEX idx_created_at (created_at)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
     // สร้าง Admin account ถ้ายังไม่มี
     const adminEmail = process.env.ADMIN_EMAIL || 'phachrphlmikaew500@gmail.com';
     const adminPassword = process.env.ADMIN_PASSWORD || 'admin123456';

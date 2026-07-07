@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
-import { UploadError, uploadImageToBlob } from '@/lib/blob-upload';
+import { UploadError, uploadImageFile } from '@/lib/upload-storage';
 
 /**
  * POST /api/orders/[orderId]/slip — อัปโหลดสลิปและเปลี่ยนสถานะเป็น pending_confirm
@@ -28,7 +28,7 @@ export async function POST(request, { params }) {
       return NextResponse.json({ error: 'กรุณาแนบสลิปการโอนเงิน' }, { status: 400 });
     }
 
-    const { url: slipUrl } = await uploadImageToBlob(file, 'slips');
+    const { url: slipUrl } = await uploadImageFile(file, 'slips');
 
     // อัปเดต order: แนบสลิป + เปลี่ยนสถานะเป็น pending_confirm
     await query(

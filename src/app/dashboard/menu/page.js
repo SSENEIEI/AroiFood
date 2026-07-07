@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { formatPrice } from '@/lib/utils';
+import { prepareImageForUpload } from '@/lib/client-image';
 import { UtensilsCrossed, ChefHat, Camera, Star } from 'lucide-react';
 
 export default function DashboardMenuPage() {
@@ -75,14 +76,20 @@ export default function DashboardMenuPage() {
     setIsModalOpen(true);
   };
 
-  const handleImageChange = (e) => {
+  const handleImageChange = async (e) => {
     const file = e.target.files[0];
     if (file) {
-      setForm({
-        ...form,
-        imageFile: file,
-        imagePreview: URL.createObjectURL(file),
-      });
+      try {
+        const preparedFile = await prepareImageForUpload(file);
+        setForm({
+          ...form,
+          imageFile: preparedFile,
+          imagePreview: URL.createObjectURL(preparedFile),
+        });
+      } catch (err) {
+        e.target.value = '';
+        alert(err.message || 'ไม่สามารถเตรียมรูปภาพได้');
+      }
     }
   };
 

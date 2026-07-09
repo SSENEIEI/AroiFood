@@ -102,7 +102,7 @@ export default function DashboardOrdersPage() {
                       marginLeft: '0.375rem',
                       fontSize: '0.7rem',
                     }}>
-                      🍽️ ทานที่ร้าน
+                      ทานที่ร้าน
                     </span>
                   )}
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginTop: '0.25rem' }}>

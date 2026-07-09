@@ -102,7 +102,7 @@ function SubscriptionContent() {
         <div className="card-body">
           <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', textAlign: 'center' }}>
             ชำระเงินผ่าน Stripe — รองรับ PromptPay และบัตรเครดิต/เดบิต<br />
-            <span style={{ fontSize: '0.875rem', color: 'var(--success-600)' }}>✨ ชำระเงินสำเร็จ ใช้งานได้ทันที ไม่ต้องรออนุมัติ</span>
+            <span style={{ fontSize: '0.875rem', color: 'var(--success-600)' }}>ชำระเงินสำเร็จ ใช้งานได้ทันที ไม่ต้องรออนุมัติ</span>
           </p>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
@@ -119,7 +119,7 @@ function SubscriptionContent() {
               </div>
               <div style={{ fontWeight: 700, fontSize: '1.125rem', marginBottom: '0.25rem' }}>รายเดือน</div>
               <div style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--primary-600)', marginBottom: '0.25rem' }}>
-                ฿50
+                ฿69
               </div>
               <div style={{ color: 'var(--text-tertiary)', fontSize: '0.875rem', marginBottom: '1rem' }}>
                 ต่อเดือน (30 วัน)
@@ -156,14 +156,14 @@ function SubscriptionContent() {
                 borderRadius: '999px',
                 whiteSpace: 'nowrap',
               }}>
-                ⭐ ประหยัดสุด
+                ประหยัดสุด
               </div>
               <div style={{ marginBottom: '0.5rem', marginTop: '0.5rem' }}>
                 <Star size={28} color="var(--primary-600)" />
               </div>
               <div style={{ fontWeight: 700, fontSize: '1.125rem', marginBottom: '0.25rem' }}>รายปี</div>
               <div style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--primary-600)', marginBottom: '0.25rem' }}>
-                ฿500
+                ฿690
               </div>
               <div style={{ color: 'var(--text-tertiary)', fontSize: '0.875rem', marginBottom: '0.25rem' }}>
                 ต่อปี (365 วัน)
@@ -174,7 +174,7 @@ function SubscriptionContent() {
                 fontWeight: 600,
                 marginBottom: '1rem',
               }}>
-                ประหยัด ฿100 เทียบกับรายเดือน
+                ประหยัด ฿138 เทียบกับรายเดือน
               </div>
               <button
                 className="btn btn-primary"
@@ -218,7 +218,7 @@ function SubscriptionContent() {
                     <td>{formatPrice(t.amount)}</td>
                     <td>
                       <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                        {t.payment_method === 'stripe' ? '💳 Stripe' : '📱 PromptPay'}
+                        {t.payment_method === 'stripe' ? 'Stripe' : 'PromptPay'}
                       </span>
                     </td>
                     <td>

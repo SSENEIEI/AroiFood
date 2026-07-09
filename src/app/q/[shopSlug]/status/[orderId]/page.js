@@ -95,7 +95,7 @@ export default function OrderStatusPage() {
             fontWeight: 600,
             marginTop: '0.25rem',
           }}>
-            🪑 โต๊ะ {order.table_number}
+            โต๊ะ {order.table_number}
           </div>
         )}
         <p style={{ fontSize: '0.875rem', opacity: 0.7, marginTop: '0.25rem' }}>

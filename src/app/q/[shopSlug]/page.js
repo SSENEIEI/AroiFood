@@ -135,7 +135,7 @@ export default function ShopMenuPage() {
           justifyContent: 'center',
           gap: '0.5rem',
         }}>
-          🪑 กำลังสั่งอาหารสำหรับ โต๊ะ {tableNumber}
+          กำลังสั่งอาหารสำหรับ โต๊ะ {tableNumber}
         </div>
       )}
 

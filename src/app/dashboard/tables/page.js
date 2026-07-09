@@ -211,7 +211,6 @@ export default function DashboardTablesPage() {
                 transition: 'all 0.2s',
               }}
             >
-              <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>📱</div>
               <div style={{ fontWeight: 600, marginBottom: '0.25rem' }}>ไม่ใช้โต๊ะ</div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>
                 QR เดียว สั่งแล้วรับหน้าร้าน
@@ -231,7 +230,6 @@ export default function DashboardTablesPage() {
                 transition: 'all 0.2s',
               }}
             >
-              <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>🪑</div>
               <div style={{ fontWeight: 600, marginBottom: '0.25rem' }}>สแกนที่โต๊ะ + รับเอง</div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>
                 ลูกค้าสแกน QR โต๊ะ สั่งแล้วไปรับเอง
@@ -251,7 +249,6 @@ export default function DashboardTablesPage() {
                 transition: 'all 0.2s',
               }}
             >
-              <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>🍽️</div>
               <div style={{ fontWeight: 600, marginBottom: '0.25rem' }}>สแกนที่โต๊ะ + เสิร์ฟ</div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>
                 ลูกค้าสแกน QR โต๊ะ สั่งแล้วพนักงานเสิร์ฟ
@@ -450,7 +447,6 @@ export default function DashboardTablesPage() {
       {tableMode === 'disabled' && (
         <div className="card">
           <div className="card-body" style={{ textAlign: 'center', padding: '3rem 2rem' }}>
-            <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>📱</div>
             <h3 style={{ marginBottom: '0.5rem' }}>โหมดไม่ใช้โต๊ะ</h3>
             <p style={{ color: 'var(--text-secondary)', maxWidth: '400px', margin: '0 auto' }}>
               ลูกค้าสแกน QR Code หลักของร้าน สั่งอาหาร แล้วรับที่เคาน์เตอร์ หากต้องการเพิ่มโต๊ะ กรุณาเลือกโหมดด้านบน

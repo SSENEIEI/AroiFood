@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { Store, Rocket, Smartphone, CreditCard, Ticket, LayoutDashboard, UserPlus, QrCode, ChefHat, CheckCircle2, ArrowRight, Table2, UtensilsCrossed } from 'lucide-react';
+import { Store, Rocket, Smartphone, CreditCard, Ticket, LayoutDashboard, UserPlus, QrCode, ChefHat, CheckCircle2, ArrowRight, Table2, UtensilsCrossed, ShoppingBag, Lightbulb, Star } from 'lucide-react';
 
 export default function HomePage() {
   return (
@@ -120,12 +120,14 @@ export default function HomePage() {
             {/* Mode 1: Scan + Pickup */}
             <div className="feature-card-premium" style={{ position: 'relative', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', top: '1rem', right: '1rem', background: 'var(--primary-100)', color: 'var(--primary-700)', padding: '0.25rem 0.75rem', borderRadius: 'var(--radius-full)', fontSize: '0.75rem', fontWeight: 600 }}>โหมดที่ 1</div>
-              <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🪑 → 📱 → 🏃</div>
-              <h3 style={{ fontSize: '1.25rem', marginBottom: '0.75rem' }}>สแกนที่โต๊ะ + รับอาหารเอง</h3>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem', marginBottom: '1.5rem', color: 'var(--primary-600)' }}>
+                <Store size={40} /> <ArrowRight size={24} color="var(--text-tertiary)" /> <Smartphone size={40} /> <ArrowRight size={24} color="var(--text-tertiary)" /> <ShoppingBag size={40} />
+              </div>
+              <h3 style={{ fontSize: '1.25rem', marginBottom: '0.75rem' }}>จ่ายหน้าร้านพร้อมรับของ</h3>
               <div style={{ color: 'var(--text-secondary)', lineHeight: 1.8 }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '0.5rem' }}>
                   <span style={{ background: 'var(--primary-100)', color: 'var(--primary-600)', borderRadius: 'var(--radius-full)', width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '0.8rem', flexShrink: 0 }}>1</span>
-                  <span>ลูกค้าสแกน QR Code ที่โต๊ะ</span>
+                  <span>ลูกค้าสแกน QR Code หน้าร้าน</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '0.5rem' }}>
                   <span style={{ background: 'var(--primary-100)', color: 'var(--primary-600)', borderRadius: 'var(--radius-full)', width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '0.8rem', flexShrink: 0 }}>2</span>
@@ -140,15 +142,18 @@ export default function HomePage() {
                   <span><strong>ลูกค้าไปรับอาหารที่เคาน์เตอร์</strong></span>
                 </div>
               </div>
-              <div style={{ marginTop: '1rem', padding: '0.75rem', background: 'var(--bg-tertiary)', borderRadius: 'var(--radius-md)', fontSize: '0.8125rem', color: 'var(--text-tertiary)' }}>
-                💡 เหมาะกับร้านที่มีเคาน์เตอร์จ่ายอาหาร เช่น ร้านก๋วยเตี๋ยว ร้านข้าวแกง
+              <div style={{ marginTop: '1rem', padding: '0.75rem', background: 'var(--bg-tertiary)', borderRadius: 'var(--radius-md)', fontSize: '0.8125rem', color: 'var(--text-tertiary)', display: 'flex', alignItems: 'flex-start', gap: '0.5rem' }}>
+                <Lightbulb size={16} color="var(--warning-500)" style={{ flexShrink: 0, marginTop: '2px' }} />
+                <span>เหมาะกับร้านที่มีเคาน์เตอร์จ่ายอาหาร เช่น ร้านก๋วยเตี๋ยว ร้านข้าวแกง</span>
               </div>
             </div>
 
             {/* Mode 2: Scan + Serve */}
             <div className="feature-card-premium" style={{ position: 'relative', overflow: 'hidden', border: '2px solid var(--primary-500)' }}>
               <div style={{ position: 'absolute', top: '1rem', right: '1rem', background: 'var(--primary-500)', color: 'white', padding: '0.25rem 0.75rem', borderRadius: 'var(--radius-full)', fontSize: '0.75rem', fontWeight: 600 }}>โหมดที่ 2</div>
-              <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🪑 → 📱 → 🍽️</div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem', marginBottom: '1.5rem', color: 'var(--primary-600)' }}>
+                <Table2 size={40} /> <ArrowRight size={24} color="var(--text-tertiary)" /> <Smartphone size={40} /> <ArrowRight size={24} color="var(--text-tertiary)" /> <UtensilsCrossed size={40} />
+              </div>
               <h3 style={{ fontSize: '1.25rem', marginBottom: '0.75rem' }}>สแกนที่โต๊ะ + เสิร์ฟถึงโต๊ะ</h3>
               <div style={{ color: 'var(--text-secondary)', lineHeight: 1.8 }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '0.5rem' }}>
@@ -168,8 +173,9 @@ export default function HomePage() {
                   <span><strong>พนักงานเสิร์ฟอาหารถึงโต๊ะ</strong></span>
                 </div>
               </div>
-              <div style={{ marginTop: '1rem', padding: '0.75rem', background: 'var(--primary-50)', borderRadius: 'var(--radius-md)', fontSize: '0.8125rem', color: 'var(--primary-700)' }}>
-                ⭐ เหมาะกับร้านอาหารตามสั่ง ร้านนั่งทาน ร้านบุฟเฟ่ต์
+              <div style={{ marginTop: '1rem', padding: '0.75rem', background: 'var(--primary-50)', borderRadius: 'var(--radius-md)', fontSize: '0.8125rem', color: 'var(--primary-700)', display: 'flex', alignItems: 'flex-start', gap: '0.5rem' }}>
+                <Star size={16} color="var(--primary-500)" fill="currentColor" style={{ flexShrink: 0, marginTop: '2px' }} />
+                <span>เหมาะกับร้านอาหารตามสั่ง ร้านนั่งทาน ร้านบุฟเฟ่ต์</span>
               </div>
             </div>
           </div>
@@ -246,14 +252,14 @@ export default function HomePage() {
 
             {/* แพ็กเกจรายปี */}
             <div className="price-card-premium" style={{ position: 'relative', border: '2px solid var(--primary-500)' }}>
-              <div className="price-badge">⭐ ประหยัดสุด</div>
+              <div className="price-badge">ประหยัดสุด</div>
               <h3 style={{ fontSize: '1.25rem', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>รายปี</h3>
               <div style={{ fontSize: '3.5rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1, marginBottom: '0.25rem' }}>
                 ฿690
               </div>
               <div style={{ fontSize: '1rem', color: 'var(--text-tertiary)', fontWeight: 500, marginBottom: '0.5rem' }}>/ ปี (365 วัน)</div>
               <div style={{ fontSize: '0.875rem', color: 'var(--success-600)', fontWeight: 600, marginBottom: '1.5rem' }}>
-                ✨ ประหยัด ฿138 เทียบกับรายเดือน
+                ประหยัด ฿138 เทียบกับรายเดือน
               </div>
 
               <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 2rem 0', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -271,7 +277,7 @@ export default function HomePage() {
           </div>
 
           <p style={{ marginTop: '2rem', fontSize: '0.875rem', color: 'var(--text-tertiary)' }}>
-            🔒 ชำระเงินปลอดภัยผ่าน Stripe (PromptPay / บัตรเครดิต) — ใช้งานได้ทันทีหลังชำระเงินสำเร็จ ไม่ต้องรออนุมัติ
+            ชำระเงินปลอดภัยผ่าน Stripe (PromptPay / บัตรเครดิต) — ใช้งานได้ทันทีหลังชำระเงินสำเร็จ ไม่ต้องรออนุมัติ
           </p>
         </div>
       </section>

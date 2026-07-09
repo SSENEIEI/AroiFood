@@ -209,7 +209,7 @@ export default function CheckoutPage() {
                   background: 'var(--primary-50)',
                   borderRadius: 'var(--radius-md)',
                 }}>
-                  <span style={{ fontSize: '1.5rem' }}>🪑</span>
+                  <span style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--primary-500)' }}>T</span>
                   <div>
                     <div style={{ fontWeight: 600 }}>โต๊ะ {cartData.tableNumber}</div>
                     <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>

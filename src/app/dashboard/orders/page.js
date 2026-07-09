@@ -12,7 +12,7 @@ export default function DashboardOrdersPage() {
   const [filter, setFilter] = useState('all'); // all, active, completed
   const [selectedSlip, setSelectedSlip] = useState(null);
 
-  const { data: sseData } = useSSE(
+  const { data: sseData, connected } = useSSE(
     session?.user?.shopId ? `/api/orders/stream?shopId=${session.user.shopId}` : null
   );
 
@@ -80,7 +80,13 @@ export default function DashboardOrdersPage() {
       </div>
 
       {/* Orders Grid */}
-      {filteredOrders.length === 0 ? (
+      {!sseData ? (
+        <div className="empty-state">
+          <div className="spinner" style={{ margin: '0 auto 1rem auto' }} />
+          <div className="empty-state-title">กำลังโหลดออเดอร์...</div>
+          <div className="empty-state-text">กรุณารอสักครู่</div>
+        </div>
+      ) : filteredOrders.length === 0 ? (
         <div className="empty-state">
           <div className="empty-state-icon"><ClipboardList size={48} /></div>
           <div className="empty-state-title">ไม่มีออเดอร์</div>

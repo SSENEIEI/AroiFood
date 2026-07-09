@@ -143,7 +143,7 @@ export default function ChatWidget() {
             {messages.length === 0 ? (
               <div style={{ textAlign: 'center', color: 'var(--text-tertiary)', marginTop: '2rem' }}>
                 <MessageCircle size={32} style={{ opacity: 0.5, marginBottom: '0.5rem' }} />
-                <p>สอบถามปัญหาหรือแพ็กเกจได้เลยครับ</p>
+                <p>สอบถามปัญหาหรือรายละเอียดแพ็กเกจได้ทันที</p>
               </div>
             ) : (
               messages.map((msg) => (

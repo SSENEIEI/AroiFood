@@ -215,7 +215,7 @@ function SubscriptionContent() {
               <Info size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
               <span>
                 คุณยังเหลืออายุการใช้งานอีก <strong>{remainingDays} วัน</strong> — 
-                หากต่ออายุตอนนี้ วันที่เหลืออยู่จะถูก<strong>รวมเข้ากับแพ็กเกจใหม่</strong> ไม่มีวันหายไปครับ
+                หากต่ออายุตอนนี้ วันที่เหลืออยู่จะถูก<strong>รวมเข้ากับแพ็กเกจใหม่</strong> โดยไม่สูญเสียวันใช้งานเดิม
               </span>
             </div>
           )}

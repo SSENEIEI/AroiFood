@@ -308,7 +308,7 @@ export default function CheckoutPage() {
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
                       <Camera size={32} color="var(--text-tertiary)" />
                       <div className="slip-upload-text">
-                        แตะเพื่อถ่ายรูปหรือเลือกสลิป
+                        แตะเพื่ออัปโหลดรูปสลิป
                       </div>
                     </div>
                   )}
@@ -316,7 +316,6 @@ export default function CheckoutPage() {
                     id="slip-input"
                     type="file"
                     accept="image/*"
-                    capture="environment"
                     onChange={handleSlipChange}
                     style={{ display: 'none' }}
                   />

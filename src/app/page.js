@@ -12,6 +12,9 @@ export default function HomePage() {
             <img src="/Logo.png" alt="AroiFood Logo" style={{ height: '60px', width: 'auto' }} />
           </Link>
           <div className="navbar-links">
+            <Link href="/blog" className="btn btn-ghost btn-sm" style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>
+              บทความ
+            </Link>
             <Link href="/login" className="btn btn-ghost btn-sm" style={{ fontWeight: 600 }}>
               เข้าสู่ระบบ
             </Link>
@@ -307,6 +310,7 @@ export default function HomePage() {
           <div className="footer-col">
             <h4>ช่วยเหลือ</h4>
             <ul className="footer-links">
+              <li><Link href="/blog">บทความและเทคนิค (Blog)</Link></li>
               <li><Link href="#">ศูนย์ช่วยเหลือ (Help Center)</Link></li>
               <li><Link href="#">คู่มือการใช้งาน</Link></li>
               <li><Link href="#">ติดต่อแอดมิน</Link></li>

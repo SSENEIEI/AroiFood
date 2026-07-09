@@ -11,13 +11,31 @@ function SuccessContent() {
   const [countdown, setCountdown] = useState(5);
 
   useEffect(() => {
-    if (countdown <= 0) {
+    let timer;
+    if (sessionId) {
+      // เรียก API ตรวจสอบและอัปเดต DB ทันที โดยไม่ต้องรอ Webhook
+      fetch(`/api/stripe/verify?session_id=${sessionId}`)
+        .then(res => res.json())
+        .then(() => {
+          // หน่วงเวลาให้ผู้ใช้อ่านข้อความนิดนึง แล้วกลับไปหน้าหลัก
+          timer = setInterval(() => {
+            setCountdown(c => {
+              if (c <= 1) {
+                clearInterval(timer);
+                router.push('/dashboard/subscription');
+                return 0;
+              }
+              return c - 1;
+            });
+          }, 1000);
+        })
+        .catch(console.error);
+    } else {
       router.push('/dashboard/subscription');
-      return;
     }
-    const timer = setTimeout(() => setCountdown(c => c - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [countdown, router]);
+    
+    return () => clearInterval(timer);
+  }, [sessionId, router]);
 
   return (
     <div className="animate-fadeIn max-w-lg mx-auto" style={{ textAlign: 'center', paddingTop: '4rem' }}>

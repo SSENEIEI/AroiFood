@@ -328,7 +328,16 @@ export default function AdminDashboardPage() {
               <button className="btn btn-ghost btn-sm" onClick={() => setSelectedSlip(null)}>✕</button>
             </div>
             <div className="modal-body" style={{ textAlign: 'center' }}>
-              <img src={selectedSlip} alt="Slip" style={{ maxHeight: '60vh', margin: '0 auto', borderRadius: 'var(--radius-sm)' }} />
+              {selectedSlip.startsWith('stripe:') ? (
+                <div style={{ padding: '2rem', background: 'var(--bg-secondary)', borderRadius: 'var(--radius-md)' }}>
+                  <p style={{ fontWeight: 'bold', fontSize: '1.2rem', marginBottom: '0.5rem' }}>ชำระเงินผ่านระบบ Stripe</p>
+                  <p style={{ color: 'var(--text-secondary)', wordBreak: 'break-all' }}>
+                    รหัสอ้างอิง: {selectedSlip.replace('stripe:', '')}
+                  </p>
+                </div>
+              ) : (
+                <img src={selectedSlip} alt="Slip" style={{ maxHeight: '60vh', margin: '0 auto', borderRadius: 'var(--radius-sm)' }} />
+              )}
             </div>
           </div>
         </>

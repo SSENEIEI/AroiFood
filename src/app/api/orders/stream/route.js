@@ -62,7 +62,7 @@ data: ${JSON.stringify({ message: 'connected' })}
                LEFT JOIN order_items oi ON o.id = oi.order_id
                LEFT JOIN shop_tables st ON o.table_id = st.id
                WHERE o.shop_id = ? AND o.order_date = CURDATE()
-               GROUP BY o.id
+               GROUP BY o.id, st.table_number, st.table_name
                ORDER BY 
                  FIELD(o.status, 'pending_confirm', 'preparing', 'ready', 'pending_payment', 'completed', 'cancelled'),
                  o.created_at DESC`,

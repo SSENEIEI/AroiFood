@@ -36,7 +36,7 @@ export default function OrderStatusPage() {
 
   async function fetchOrder() {
     try {
-      const res = await fetch(`/api/orders/${orderId}`);
+      const res = await fetch(`/api/orders/${orderId}`, { cache: 'no-store' });
       const data = await res.json();
       if (data.data) {
         setOrder(data.data);

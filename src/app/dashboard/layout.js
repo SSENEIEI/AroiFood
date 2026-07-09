@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import AuthProvider from '@/components/AuthProvider';
-import { LayoutDashboard, ClipboardList, Utensils, Settings, CreditCard, User, LogOut, Menu } from 'lucide-react';
+import { LayoutDashboard, ClipboardList, Utensils, Settings, CreditCard, User, LogOut, Menu, Table2 } from 'lucide-react';
 import ChatWidget from '@/components/ChatWidget';
 
 function DashboardLayoutInner({ children }) {
@@ -53,6 +53,7 @@ function DashboardLayoutInner({ children }) {
     { href: '/dashboard', label: 'ภาพรวม', icon: <LayoutDashboard size={20} /> },
     { href: '/dashboard/orders', label: 'จัดการออเดอร์', icon: <ClipboardList size={20} /> },
     { href: '/dashboard/menu', label: 'จัดการเมนู', icon: <Utensils size={20} /> },
+    { href: '/dashboard/tables', label: 'จัดการโต๊ะ', icon: <Table2 size={20} /> },
     { href: '/dashboard/settings', label: 'ตั้งค่าร้าน', icon: <Settings size={20} /> },
     { href: '/dashboard/subscription', label: 'สมาชิก', icon: <CreditCard size={20} /> },
   ];

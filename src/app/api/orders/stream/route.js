@@ -52,12 +52,15 @@ data: ${JSON.stringify({ message: 'connected' })}
             const orders = await query(
               `SELECT o.id, o.order_number, o.queue_number, o.customer_name, o.total_amount, 
                       o.status, o.slip_url, o.notes, o.created_at, o.updated_at,
+                      o.order_type, o.table_id,
+                      st.table_number, st.table_name,
                       GROUP_CONCAT(
                         CONCAT(oi.menu_name, ' x', oi.quantity) 
                         SEPARATOR ', '
                       ) as items_summary
                FROM orders o
                LEFT JOIN order_items oi ON o.id = oi.order_id
+               LEFT JOIN shop_tables st ON o.table_id = st.id
                WHERE o.shop_id = ? AND o.order_date = CURDATE()
                GROUP BY o.id
                ORDER BY 

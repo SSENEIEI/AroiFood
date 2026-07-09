@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { Store, Rocket, Smartphone, CreditCard, Ticket, LayoutDashboard, UserPlus, QrCode, ChefHat, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Store, Rocket, Smartphone, CreditCard, Ticket, LayoutDashboard, UserPlus, QrCode, ChefHat, CheckCircle2, ArrowRight, Table2, UtensilsCrossed } from 'lucide-react';
 
 export default function HomePage() {
   return (
@@ -106,6 +106,76 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Table Ordering How-to Section */}
+      <section style={{ padding: '6rem 0', background: 'var(--bg-secondary)' }}>
+        <div className="container">
+          <div className="text-center mb-xl">
+            <h2 style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>สั่งอาหารแบบรายโต๊ะ 2 รูปแบบ</h2>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '1.125rem', maxWidth: '700px', margin: '0 auto' }}>
+              เหมาะสำหรับร้านอาหารที่มีที่นั่ง ลูกค้าสแกน QR Code ที่โต๊ะ สั่งอาหารได้ทันที แม่ค้ารู้ทันทีว่าโต๊ะไหนสั่ง
+            </p>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem', maxWidth: '900px', margin: '0 auto' }}>
+            {/* Mode 1: Scan + Pickup */}
+            <div className="feature-card-premium" style={{ position: 'relative', overflow: 'hidden' }}>
+              <div style={{ position: 'absolute', top: '1rem', right: '1rem', background: 'var(--primary-100)', color: 'var(--primary-700)', padding: '0.25rem 0.75rem', borderRadius: 'var(--radius-full)', fontSize: '0.75rem', fontWeight: 600 }}>โหมดที่ 1</div>
+              <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🪑 → 📱 → 🏃</div>
+              <h3 style={{ fontSize: '1.25rem', marginBottom: '0.75rem' }}>สแกนที่โต๊ะ + รับอาหารเอง</h3>
+              <div style={{ color: 'var(--text-secondary)', lineHeight: 1.8 }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '0.5rem' }}>
+                  <span style={{ background: 'var(--primary-100)', color: 'var(--primary-600)', borderRadius: 'var(--radius-full)', width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '0.8rem', flexShrink: 0 }}>1</span>
+                  <span>ลูกค้าสแกน QR Code ที่โต๊ะ</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '0.5rem' }}>
+                  <span style={{ background: 'var(--primary-100)', color: 'var(--primary-600)', borderRadius: 'var(--radius-full)', width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '0.8rem', flexShrink: 0 }}>2</span>
+                  <span>เลือกเมนู สั่งอาหาร และชำระเงิน</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '0.5rem' }}>
+                  <span style={{ background: 'var(--primary-100)', color: 'var(--primary-600)', borderRadius: 'var(--radius-full)', width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '0.8rem', flexShrink: 0 }}>3</span>
+                  <span>แม่ค้ารู้ว่าโต๊ะไหนสั่ง เริ่มทำอาหาร</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
+                  <span style={{ background: 'var(--success-100)', color: 'var(--success-600)', borderRadius: 'var(--radius-full)', width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '0.8rem', flexShrink: 0 }}>✓</span>
+                  <span><strong>ลูกค้าไปรับอาหารที่เคาน์เตอร์</strong></span>
+                </div>
+              </div>
+              <div style={{ marginTop: '1rem', padding: '0.75rem', background: 'var(--bg-tertiary)', borderRadius: 'var(--radius-md)', fontSize: '0.8125rem', color: 'var(--text-tertiary)' }}>
+                💡 เหมาะกับร้านที่มีเคาน์เตอร์จ่ายอาหาร เช่น ร้านก๋วยเตี๋ยว ร้านข้าวแกง
+              </div>
+            </div>
+
+            {/* Mode 2: Scan + Serve */}
+            <div className="feature-card-premium" style={{ position: 'relative', overflow: 'hidden', border: '2px solid var(--primary-500)' }}>
+              <div style={{ position: 'absolute', top: '1rem', right: '1rem', background: 'var(--primary-500)', color: 'white', padding: '0.25rem 0.75rem', borderRadius: 'var(--radius-full)', fontSize: '0.75rem', fontWeight: 600 }}>โหมดที่ 2</div>
+              <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🪑 → 📱 → 🍽️</div>
+              <h3 style={{ fontSize: '1.25rem', marginBottom: '0.75rem' }}>สแกนที่โต๊ะ + เสิร์ฟถึงโต๊ะ</h3>
+              <div style={{ color: 'var(--text-secondary)', lineHeight: 1.8 }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '0.5rem' }}>
+                  <span style={{ background: 'var(--primary-100)', color: 'var(--primary-600)', borderRadius: 'var(--radius-full)', width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '0.8rem', flexShrink: 0 }}>1</span>
+                  <span>ลูกค้าสแกน QR Code ที่โต๊ะ</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '0.5rem' }}>
+                  <span style={{ background: 'var(--primary-100)', color: 'var(--primary-600)', borderRadius: 'var(--radius-full)', width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '0.8rem', flexShrink: 0 }}>2</span>
+                  <span>เลือกเมนู สั่งอาหาร และชำระเงิน</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '0.5rem' }}>
+                  <span style={{ background: 'var(--primary-100)', color: 'var(--primary-600)', borderRadius: 'var(--radius-full)', width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '0.8rem', flexShrink: 0 }}>3</span>
+                  <span>แม่ค้ารู้ว่าโต๊ะไหนสั่ง เริ่มทำอาหาร</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
+                  <span style={{ background: 'var(--success-100)', color: 'var(--success-600)', borderRadius: 'var(--radius-full)', width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '0.8rem', flexShrink: 0 }}>✓</span>
+                  <span><strong>พนักงานเสิร์ฟอาหารถึงโต๊ะ</strong></span>
+                </div>
+              </div>
+              <div style={{ marginTop: '1rem', padding: '0.75rem', background: 'var(--primary-50)', borderRadius: 'var(--radius-md)', fontSize: '0.8125rem', color: 'var(--primary-700)' }}>
+                ⭐ เหมาะกับร้านอาหารตามสั่ง ร้านนั่งทาน ร้านบุฟเฟ่ต์
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Features Section */}
       <section style={{ padding: '6rem 0', background: 'var(--bg-secondary)' }}>
         <div className="container">
@@ -157,7 +227,7 @@ export default function HomePage() {
             <div className="price-card-premium" style={{ position: 'relative' }}>
               <h3 style={{ fontSize: '1.25rem', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>รายเดือน</h3>
               <div style={{ fontSize: '3.5rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1, marginBottom: '0.25rem' }}>
-                ฿50
+                ฿69
               </div>
               <div style={{ fontSize: '1rem', color: 'var(--text-tertiary)', fontWeight: 500, marginBottom: '2rem' }}>/ เดือน (30 วัน)</div>
 
@@ -165,6 +235,7 @@ export default function HomePage() {
                 <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={18} color="var(--success-500)" /> <span>ออเดอร์ & เมนู <b>ไม่จำกัด</b></span></li>
                 <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={18} color="var(--success-500)" /> <span>PromptPay QR อัตโนมัติ</span></li>
                 <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={18} color="var(--success-500)" /> <span>Dashboard & ระบบเรียกคิว</span></li>
+                <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={18} color="var(--success-500)" /> <span>ระบบสั่งอาหารรายโต๊ะ + QR โต๊ะ</span></li>
                 <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={18} color="var(--success-500)" /> <span>Support ตลอดอายุใช้งาน</span></li>
               </ul>
 
@@ -178,17 +249,18 @@ export default function HomePage() {
               <div className="price-badge">⭐ ประหยัดสุด</div>
               <h3 style={{ fontSize: '1.25rem', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>รายปี</h3>
               <div style={{ fontSize: '3.5rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1, marginBottom: '0.25rem' }}>
-                ฿500
+                ฿690
               </div>
               <div style={{ fontSize: '1rem', color: 'var(--text-tertiary)', fontWeight: 500, marginBottom: '0.5rem' }}>/ ปี (365 วัน)</div>
               <div style={{ fontSize: '0.875rem', color: 'var(--success-600)', fontWeight: 600, marginBottom: '1.5rem' }}>
-                ✨ ประหยัด ฿100 เทียบกับรายเดือน
+                ✨ ประหยัด ฿138 เทียบกับรายเดือน
               </div>
 
               <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 2rem 0', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                 <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={18} color="var(--success-500)" /> <span>ออเดอร์ & เมนู <b>ไม่จำกัด</b></span></li>
                 <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={18} color="var(--success-500)" /> <span>PromptPay QR อัตโนมัติ</span></li>
                 <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={18} color="var(--success-500)" /> <span>Dashboard & ระบบเรียกคิว</span></li>
+                <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={18} color="var(--success-500)" /> <span>ระบบสั่งอาหารรายโต๊ะ + QR โต๊ะ</span></li>
                 <li style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}><CheckCircle2 size={18} color="var(--success-500)" /> <span>Support ตลอดอายุใช้งาน</span></li>
               </ul>
 

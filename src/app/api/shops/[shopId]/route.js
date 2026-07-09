@@ -99,7 +99,7 @@ export async function PUT(request, { params }) {
     }
 
     const body = await request.json();
-    const { name, description, promptpayId, promptpayName, isOpen, logoUrl, coverUrl } = body;
+    const { name, description, promptpayId, promptpayName, isOpen, logoUrl, coverUrl, tableMode } = body;
 
     const currentShop = await queryOne('SELECT id, name, slug FROM shops WHERE id = ?', [shopId]);
     if (!currentShop) {
@@ -133,6 +133,10 @@ export async function PUT(request, { params }) {
     if (isOpen !== undefined) { updates.push('is_open = ?'); values.push(isOpen); }
     if (logoUrl !== undefined) { updates.push('logo_url = ?'); values.push(logoUrl); }
     if (coverUrl !== undefined) { updates.push('cover_url = ?'); values.push(coverUrl); }
+    if (tableMode !== undefined && ['disabled', 'pickup', 'serve'].includes(tableMode)) {
+      updates.push('table_mode = ?');
+      values.push(tableMode);
+    }
 
     const nextName = name !== undefined ? name : currentShop.name;
     const nextSlugPrefix = getSlugPrefix(nextName);

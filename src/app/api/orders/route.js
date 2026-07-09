@@ -22,7 +22,7 @@ const escapeHtml = (unsafe) => {
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { shopId, items, customerName, customerPhone, notes } = body;
+    const { shopId, items, customerName, customerPhone, notes, tableNumber, orderType } = body;
 
     // Rate Limiting (จำกัด 10 ครั้งต่อ 1 นาที สำหรับการสั่งอาหาร ป้องกันการ spam)
     const { isRateLimited } = rateLimit(request, 10, 60 * 1000);
@@ -84,8 +84,22 @@ export async function POST(request) {
         menuName: menu.name,
         unitPrice: menu.price,
         quantity,
-        specialInstructions: DOMPurify.sanitize(item.specialInstructions?.trim() || ''),
+        specialInstructions: escapeHtml(item.specialInstructions?.trim() || ''),
       });
+    }
+
+    // Resolve table_id ถ้ามี tableNumber
+    let tableId = null;
+    let resolvedOrderType = orderType || 'takeaway';
+    if (tableNumber) {
+      const tableRows = await query(
+        'SELECT id FROM shop_tables WHERE shop_id = ? AND table_number = ? AND is_active = true',
+        [shopId, tableNumber]
+      );
+      if (tableRows.length > 0) {
+        tableId = tableRows[0].id;
+        resolvedOrderType = 'dine_in';
+      }
     }
 
     // สร้าง order ใน transaction
@@ -99,9 +113,9 @@ export async function POST(request) {
 
       // สร้าง order
       const [orderResult] = await conn.execute(
-        `INSERT INTO orders (shop_id, order_number, customer_name, customer_phone, total_amount, status, notes, order_date) 
-         VALUES (?, ?, ?, ?, ?, 'pending_payment', ?, CURDATE())`,
-        [shopId, orderNumber, safeCustomerName || null, safeCustomerPhone || null, totalAmount, safeNotes || null]
+        `INSERT INTO orders (shop_id, order_number, table_id, order_type, customer_name, customer_phone, total_amount, status, notes, order_date) 
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'pending_payment', ?, CURDATE())`,
+        [shopId, orderNumber, tableId, resolvedOrderType, safeCustomerName || null, safeCustomerPhone || null, totalAmount, safeNotes || null]
       );
       const orderId = orderResult.insertId;
 

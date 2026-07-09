@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useCart } from '@/hooks/useCart';
 import { formatPrice } from '@/lib/utils';
 import { UtensilsCrossed, Store, ShoppingCart, FileText, Frown, Lock, Star } from 'lucide-react';
@@ -19,6 +19,9 @@ export default function ShopMenuPage() {
   const [error, setError] = useState('');
   const [showCart, setShowCart] = useState(false);
   const [specialInput, setSpecialInput] = useState({});
+
+  const searchParams = useSearchParams();
+  const tableNumber = searchParams.get('table');
 
   const cart = useCart();
 
@@ -66,8 +69,10 @@ export default function ShopMenuPage() {
       shopName: shop.name,
       promptpayId: shop.promptpay_id,
       promptpayName: shop.promptpay_name,
+      tableNumber: tableNumber || null,
+      tableMode: shop.table_mode || 'disabled',
     }));
-    router.push(`/q/${shopSlug}/checkout`);
+    router.push(`/q/${shopSlug}/checkout${tableNumber ? `?table=${tableNumber}` : ''}`);
   }
 
   if (loading) {
@@ -115,6 +120,24 @@ export default function ShopMenuPage() {
           <p className="shop-description">{shop.description}</p>
         )}
       </div>
+
+      {/* Table Banner */}
+      {tableNumber && (
+        <div style={{
+          background: 'linear-gradient(135deg, var(--primary-500), var(--primary-700))',
+          color: 'white',
+          padding: '0.75rem 1rem',
+          textAlign: 'center',
+          fontSize: '0.9375rem',
+          fontWeight: 600,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '0.5rem',
+        }}>
+          🪑 กำลังสั่งอาหารสำหรับ โต๊ะ {tableNumber}
+        </div>
+      )}
 
       {/* Category Tabs */}
       <div className="category-tabs">

@@ -82,6 +82,8 @@ export default function CheckoutPage() {
           })),
           customerName: customerName || null,
           customerPhone: customerPhone || null,
+          tableNumber: cartData.tableNumber || null,
+          orderType: cartData.tableNumber ? 'dine_in' : 'takeaway',
         }),
       });
 
@@ -196,6 +198,30 @@ export default function CheckoutPage() {
                 </div>
               </div>
             </div>
+
+            {/* Table info */}
+            {cartData.tableNumber && (
+              <div className="card" style={{ marginBottom: '1rem' }}>
+                <div className="card-body" style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.75rem',
+                  background: 'var(--primary-50)',
+                  borderRadius: 'var(--radius-md)',
+                }}>
+                  <span style={{ fontSize: '1.5rem' }}>🪑</span>
+                  <div>
+                    <div style={{ fontWeight: 600 }}>โต๊ะ {cartData.tableNumber}</div>
+                    <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
+                      {cartData.tableMode === 'serve'
+                        ? 'อาหารจะถูกเสิร์ฟถึงโต๊ะของคุณ'
+                        : 'กรุณารับอาหารที่เคาน์เตอร์เมื่อพร้อม'
+                      }
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Customer info (optional) */}
             <div className="card" style={{ marginBottom: '1rem' }}>

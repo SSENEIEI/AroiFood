@@ -46,6 +46,7 @@ export async function initDatabase() {
         promptpay_id VARCHAR(20) DEFAULT NULL,
         promptpay_name VARCHAR(255) DEFAULT NULL,
         is_open BOOLEAN DEFAULT true,
+        table_mode ENUM('disabled', 'pickup', 'serve') DEFAULT 'disabled',
         subscription_expire_date DATE DEFAULT NULL,
         status ENUM('active', 'suspended', 'expired') DEFAULT 'active',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -56,6 +57,14 @@ export async function initDatabase() {
         FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
+
+    // เพิ่มคอลัมน์ table_mode ถ้ายังไม่มี (สำหรับ DB เดิม)
+    try {
+      await connection.execute(`ALTER TABLE shops ADD COLUMN table_mode ENUM('disabled', 'pickup', 'serve') DEFAULT 'disabled' AFTER is_open`);
+      console.log('  ➕ Added table_mode column to shops');
+    } catch (e) {
+      if (!e.message.includes('Duplicate column')) throw e;
+    }
 
     // อัปเดต users FK หลังจากสร้าง shops แล้ว
     // (ข้าม FK constraint เพราะเป็น circular reference — ใช้ INDEX แทน)
@@ -114,6 +123,8 @@ export async function initDatabase() {
         shop_id INT NOT NULL,
         order_number VARCHAR(30) NOT NULL,
         queue_number INT DEFAULT NULL,
+        table_id INT DEFAULT NULL,
+        order_type ENUM('takeaway', 'dine_in') DEFAULT 'takeaway',
         customer_name VARCHAR(255) DEFAULT NULL,
         customer_phone VARCHAR(20) DEFAULT NULL,
         total_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
@@ -128,9 +139,24 @@ export async function initDatabase() {
         INDEX idx_order_date (order_date),
         INDEX idx_order_number (order_number),
         INDEX idx_queue (shop_id, order_date, queue_number),
+        INDEX idx_table_id (table_id),
         FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
+
+    // เพิ่มคอลัมน์ table_id และ order_type ถ้ายังไม่มี (สำหรับ DB เดิม)
+    try {
+      await connection.execute(`ALTER TABLE orders ADD COLUMN table_id INT DEFAULT NULL AFTER queue_number`);
+      console.log('  ➕ Added table_id column to orders');
+    } catch (e) {
+      if (!e.message.includes('Duplicate column')) throw e;
+    }
+    try {
+      await connection.execute(`ALTER TABLE orders ADD COLUMN order_type ENUM('takeaway', 'dine_in') DEFAULT 'takeaway' AFTER table_id`);
+      console.log('  ➕ Added order_type column to orders');
+    } catch (e) {
+      if (!e.message.includes('Duplicate column')) throw e;
+    }
 
     // ตาราง order_items (รายการอาหารในออเดอร์)
     await connection.execute(`
@@ -189,6 +215,21 @@ export async function initDatabase() {
         message TEXT NOT NULL,
         is_read BOOLEAN DEFAULT false,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_shop_id (shop_id),
+        FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
+    // ตาราง shop_tables (โต๊ะในร้าน)
+    await connection.execute(`
+      CREATE TABLE IF NOT EXISTS shop_tables (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        shop_id INT NOT NULL,
+        table_number INT NOT NULL,
+        table_name VARCHAR(100) DEFAULT NULL,
+        is_active BOOLEAN DEFAULT true,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY uk_shop_table (shop_id, table_number),
         INDEX idx_shop_id (shop_id),
         FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci

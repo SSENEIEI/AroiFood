@@ -85,6 +85,19 @@ export default function OrderStatusPage() {
         textAlign: 'center',
       }}>
         <p style={{ opacity: 0.8, fontSize: '0.875rem' }}>{order.shop_name || 'ร้านค้า'}</p>
+        {order.table_number && (
+          <div style={{
+            display: 'inline-block',
+            background: 'rgba(255,255,255,0.2)',
+            padding: '0.25rem 0.75rem',
+            borderRadius: 'var(--radius-full)',
+            fontSize: '0.875rem',
+            fontWeight: 600,
+            marginTop: '0.25rem',
+          }}>
+            🪑 โต๊ะ {order.table_number}
+          </div>
+        )}
         <p style={{ fontSize: '0.875rem', opacity: 0.7, marginTop: '0.25rem' }}>
           ออเดอร์: {order.order_number}
         </p>
@@ -168,7 +181,10 @@ export default function OrderStatusPage() {
             </div>
             <h3 style={{ color: 'var(--success-700)' }}>อาหารพร้อมแล้ว!</h3>
             <p style={{ color: 'var(--success-600)', fontSize: '0.875rem' }}>
-              กรุณารับอาหารที่เคาน์เตอร์
+              {order.table_mode === 'serve' && order.table_number
+                ? `อาหารกำลังเสิร์ฟไปที่โต๊ะ ${order.table_number} ของคุณ`
+                : 'กรุณารับอาหารที่เคาน์เตอร์'
+              }
             </p>
           </div>
         )}

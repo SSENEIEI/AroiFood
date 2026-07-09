@@ -13,9 +13,11 @@ export async function GET(request, { params }) {
     const { orderId } = await params;
 
     const order = await queryOne(
-      `SELECT o.*, s.name as shop_name, s.slug as shop_slug 
+      `SELECT o.*, s.name as shop_name, s.slug as shop_slug, s.table_mode,
+              st.table_number, st.table_name
        FROM orders o 
        LEFT JOIN shops s ON o.shop_id = s.id 
+       LEFT JOIN shop_tables st ON o.table_id = st.id
        WHERE o.id = ?`,
       [orderId]
     );

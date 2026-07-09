@@ -95,20 +95,46 @@ export default function DashboardOrdersPage() {
                   <span className={`badge badge-${ORDER_STATUS[order.status]?.color === '#10b981' ? 'success' : 'warning'}`}>
                     {ORDER_STATUS[order.status]?.label}
                   </span>
+                  {order.order_type === 'dine_in' && (
+                    <span className="badge" style={{ 
+                      background: 'var(--primary-100)', 
+                      color: 'var(--primary-700)', 
+                      marginLeft: '0.375rem',
+                      fontSize: '0.7rem',
+                    }}>
+                      🍽️ ทานที่ร้าน
+                    </span>
+                  )}
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginTop: '0.25rem' }}>
                     {formatDateTime(order.created_at)}
                   </div>
                 </div>
-                {order.queue_number && (
-                  <div className="order-queue-number">
-                    คิว {String(order.queue_number).padStart(3, '0')}
-                  </div>
-                )}
+                <div style={{ textAlign: 'right' }}>
+                  {order.table_number && (
+                    <div style={{
+                      background: 'linear-gradient(135deg, var(--primary-500), var(--primary-700))',
+                      color: 'white',
+                      padding: '0.25rem 0.75rem',
+                      borderRadius: 'var(--radius-full)',
+                      fontWeight: 700,
+                      fontSize: '0.875rem',
+                      marginBottom: '0.25rem',
+                    }}>
+                      โต๊ะ {order.table_number}
+                    </div>
+                  )}
+                  {order.queue_number && (
+                    <div className="order-queue-number">
+                      คิว {String(order.queue_number).padStart(3, '0')}
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div style={{ marginBottom: '0.75rem', fontSize: '0.875rem' }}>
                 <span style={{ fontWeight: 600 }}>ออเดอร์:</span> {order.order_number}<br/>
                 {order.customer_name && <><span style={{ fontWeight: 600 }}>ลูกค้า:</span> {order.customer_name}<br/></>}
+                {order.table_name && <><span style={{ fontWeight: 600 }}>โต๊ะ:</span> {order.table_name}<br/></>}
               </div>
 
               <div style={{ 

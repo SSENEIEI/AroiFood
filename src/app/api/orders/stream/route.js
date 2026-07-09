@@ -36,19 +36,13 @@ export async function GET(request) {
     async start(controller) {
       // ส่ง initial connection event
       controller.enqueue(
-        encoder.encode(`event: connected
-data: ${JSON.stringify({ message: 'connected' })}
-
-`)
+        encoder.encode(`event: connected\ndata: ${JSON.stringify({ message: 'connected' })}\n\n`)
       );
 
-      // Poll ทุก 3 วินาที
-      intervalId = setInterval(async () => {
+      const fetchData = async () => {
         try {
           let data;
-
           if (shopId) {
-            // ดึงออเดอร์ร้านวันนี้ (สำหรับ merchant dashboard)
             const orders = await query(
               `SELECT o.id, o.order_number, o.queue_number, o.customer_name, o.total_amount, 
                       o.status, o.slip_url, o.notes, o.created_at, o.updated_at,
@@ -70,7 +64,6 @@ data: ${JSON.stringify({ message: 'connected' })}
             );
             data = JSON.stringify(orders);
           } else if (orderId) {
-            // ดึงสถานะออเดอร์เฉพาะ (สำหรับลูกค้า)
             const orders = await query(
               'SELECT id, order_number, queue_number, status, total_amount, updated_at FROM orders WHERE id = ?',
               [orderId]
@@ -78,25 +71,23 @@ data: ${JSON.stringify({ message: 'connected' })}
             data = JSON.stringify(orders[0] || null);
           }
 
-          // ส่งเฉพาะเมื่อข้อมูลเปลี่ยน
           if (data !== lastData) {
             lastData = data;
-            controller.enqueue(
-              encoder.encode(`event: update
-data: ${data}
-
-`)
-            );
+            controller.enqueue(encoder.encode(`event: update\ndata: ${data}\n\n`));
           }
 
           // Heartbeat
-          controller.enqueue(encoder.encode(`: heartbeat
-
-`));
+          controller.enqueue(encoder.encode(`: heartbeat\n\n`));
         } catch (error) {
           console.error('SSE poll error:', error);
         }
-      }, 3000);
+      };
+
+      // ดึงข้อมูลครั้งแรกทันทีที่ไม่ต้องรอ 3 วิ
+      await fetchData();
+
+      // Poll ทุก 3 วินาที
+      intervalId = setInterval(fetchData, 3000);
     },
     cancel() {
       if (intervalId) clearInterval(intervalId);

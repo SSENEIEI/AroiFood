@@ -40,6 +40,7 @@ export async function middleware(request) {
     pathname === '/register' ||
     pathname === '/forgot-password' ||
     pathname === '/reset-password' ||
+    pathname.startsWith('/blog') ||
     pathname.startsWith('/_next') ||
     pathname.startsWith('/uploads') ||
     pathname === '/favicon.ico' ||

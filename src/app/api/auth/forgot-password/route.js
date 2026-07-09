@@ -80,7 +80,7 @@ export async function POST(request) {
 
                       <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:16px;margin-bottom:24px;">
                         <p style="margin:0;color:#92400e;font-size:13px;">
-                          ⚠️ ลิงก์นี้จะหมดอายุใน <strong>1 ชั่วโมง</strong><br>
+                          ลิงก์นี้จะหมดอายุใน <strong>1 ชั่วโมง</strong><br>
                           หากคุณไม่ได้ขอรีเซ็ตรหัสผ่าน ไม่ต้องทำอะไร อีเมลนี้จะหมดอายุเอง
                         </p>
                       </div>

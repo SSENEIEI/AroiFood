@@ -167,7 +167,7 @@ export default function CheckoutPage() {
             fontSize: '0.875rem',
             marginBottom: '1rem',
           }}>
-            ❌ {error}
+            {error}
           </div>
         )}
 

@@ -23,7 +23,7 @@ function ResetPasswordForm() {
         <div className="auth-card animate-slideUp">
           <div className="auth-body" style={{ textAlign: 'center', padding: '2rem 0' }}>
             <p style={{ color: 'var(--error-600, #dc2626)', marginBottom: '1.5rem' }}>
-              ❌ ลิงก์ไม่ถูกต้องหรือหมดอายุแล้ว
+              ลิงก์ไม่ถูกต้องหรือหมดอายุแล้ว
             </p>
             <Link href="/forgot-password" className="btn btn-primary">ขอลิงก์ใหม่</Link>
           </div>

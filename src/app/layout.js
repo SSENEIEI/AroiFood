@@ -2,7 +2,7 @@ import './globals.css';
 
 export const metadata = {
   title: 'AroiFood — ระบบสั่งอาหารและจัดการคิวอัจฉริยะ',
-  description: 'ระบบกลางสำหรับร้านค้าอาหาร สั่งอาหารผ่าน QR Code จ่ายเงินผ่าน PromptPay รับคิวอัตโนมัติ เริ่มต้นเพียง 50 บาท/เดือน',
+  description: 'ระบบกลางสำหรับร้านค้าอาหาร สั่งอาหารผ่าน QR Code จ่ายเงินผ่าน PromptPay รับคิวอัตโนมัติ เริ่มต้นเพียง 69 บาท/เดือน',
   keywords: 'สั่งอาหาร, คิวอาหาร, QR Code, PromptPay, ร้านอาหาร, ระบบจัดการร้าน',
   openGraph: {
     title: 'AroiFood — ระบบสั่งอาหารและจัดการคิวอัจฉริยะ',

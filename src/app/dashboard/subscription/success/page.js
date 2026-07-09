@@ -38,7 +38,7 @@ function SuccessContent() {
           </div>
 
           <h1 style={{ fontSize: '1.75rem', fontWeight: 700, marginBottom: '0.75rem' }}>
-            ชำระเงินสำเร็จ! 🎉
+            ชำระเงินสำเร็จ!
           </h1>
 
           <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', fontSize: '1.1rem' }}>

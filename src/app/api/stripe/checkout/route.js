@@ -28,15 +28,15 @@ export async function POST(request) {
     // กำหนดราคาและระยะเวลาตามแพ็กเกจ
     const planConfig = {
       monthly: {
-        amount: 5000,
+        amount: 6900,
         name: 'ต่ออายุการใช้งาน AroiFood รายเดือน',
         description: 'ใช้งานระบบจัดการร้านอาหารและ QR Code เมนู เป็นระยะเวลา 30 วัน',
         days: 30,
       },
       yearly: {
-        amount: 50000,
+        amount: 69000,
         name: 'ต่ออายุการใช้งาน AroiFood รายปี',
-        description: 'ใช้งานระบบจัดการร้านอาหารและ QR Code เมนู เป็นระยะเวลา 365 วัน (ประหยัด 100 บาท!)',
+        description: 'ใช้งานระบบจัดการร้านอาหารและ QR Code เมนู เป็นระยะเวลา 365 วัน (ประหยัด 138 บาท!)',
         days: 365,
       },
     };

@@ -24,7 +24,7 @@ export async function POST(request) {
     const txId = await insert(
       `INSERT INTO transactions (shop_id, amount, payment_method, slip_url, status) 
        VALUES (?, ?, 'promptpay', ?, 'pending')`,
-      [session.user.shopId, parseFloat(process.env.SUBSCRIPTION_PRICE || 50), slipUrl]
+      [session.user.shopId, parseFloat(process.env.SUBSCRIPTION_PRICE || 69), slipUrl]
     );
 
     return NextResponse.json({

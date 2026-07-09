@@ -2,7 +2,7 @@
 
 import { useState, useEffect, Suspense } from 'react';
 import { formatPrice, formatDate, isSubscriptionActive } from '@/lib/utils';
-import { CheckCircle, AlertTriangle, Zap, Calendar, Star } from 'lucide-react';
+import { CheckCircle, AlertTriangle, Zap, Calendar, Star, Info } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { useSearchParams } from 'next/navigation';
 
@@ -36,7 +36,90 @@ function SubscriptionContent() {
     }
   }
 
+  /**
+   * คำนวณวันหมดอายุใหม่โดยประมาณ (สำหรับแสดงใน confirmation dialog)
+   */
+  function estimateNewExpireDate(days) {
+    const sub = data?.subscription;
+    const currentExpire = sub?.subscription_expire_date;
+    let baseDate;
+
+    if (currentExpire && isSubscriptionActive(currentExpire)) {
+      // ยังไม่หมดอายุ → เอาวันหมดอายุเดิมมาบวก
+      baseDate = new Date(currentExpire);
+    } else {
+      // หมดอายุแล้ว หรือไม่เคยสมัคร → เริ่มจากวันนี้
+      baseDate = new Date();
+    }
+
+    const newExpire = new Date(baseDate);
+    newExpire.setDate(newExpire.getDate() + days);
+    return newExpire;
+  }
+
+  /**
+   * คำนวณจำนวนวันที่เหลือ (ถ้ายัง active)
+   */
+  function getRemainingDays() {
+    const sub = data?.subscription;
+    const expireDate = sub?.subscription_expire_date;
+    if (!expireDate || !isSubscriptionActive(expireDate)) return 0;
+
+    const now = new Date();
+    const expire = new Date(expireDate);
+    const diffMs = expire.getTime() - now.getTime();
+    return Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+  }
+
   async function handlePayment(plan) {
+    const sub = data?.subscription;
+    const active = isSubscriptionActive(sub?.subscription_expire_date);
+    const remainingDays = getRemainingDays();
+
+    const planLabels = {
+      monthly: { name: 'รายเดือน', price: '69 บาท', days: 30 },
+      yearly: { name: 'รายปี', price: '690 บาท', days: 365 },
+    };
+    const info = planLabels[plan];
+    const newExpire = estimateNewExpireDate(info.days);
+    const newExpireStr = newExpire.toLocaleDateString('th-TH', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+
+    // สร้างข้อความ confirmation ตามสถานะ
+    let confirmHtml = `
+      <div style="text-align: left; line-height: 1.8;">
+        <p><strong>แพ็กเกจ:</strong> ${info.name} (${info.price})</p>
+        <p><strong>ระยะเวลา:</strong> ${info.days} วัน</p>
+        <p><strong>วันหมดอายุใหม่ (โดยประมาณ):</strong><br/>${newExpireStr}</p>
+    `;
+
+    if (active && remainingDays > 0) {
+      confirmHtml += `
+        <hr style="margin: 0.75rem 0; border-color: #e5e7eb;" />
+        <p style="color: #16a34a; font-size: 0.9rem;">
+          ✅ คุณยังมีอายุเหลืออีก <strong>${remainingDays} วัน</strong><br/>
+          วันที่เหลืออยู่จะถูกรวมเข้ากับแพ็กเกจใหม่ ไม่มีวันหาย
+        </p>
+      `;
+    }
+
+    confirmHtml += `</div>`;
+
+    const result = await Swal.fire({
+      title: active ? 'ยืนยันการต่ออายุ' : 'ยืนยันการสมัครใช้งาน',
+      html: confirmHtml,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'ชำระเงิน',
+      cancelButtonText: 'ยกเลิก',
+      confirmButtonColor: '#2563eb',
+    });
+
+    if (!result.isConfirmed) return;
+
     setPaying(true);
     try {
       const res = await fetch('/api/stripe/checkout', {
@@ -68,6 +151,11 @@ function SubscriptionContent() {
 
   const sub = data?.subscription;
   const active = isSubscriptionActive(sub?.subscription_expire_date);
+  const remainingDays = getRemainingDays();
+
+  // ข้อความปุ่มตามสถานะ
+  const monthlyButtonText = paying ? 'กำลังโหลด...' : (active ? 'ต่ออายุแพ็กเกจนี้' : 'เลือกแพ็กเกจนี้');
+  const yearlyButtonText = paying ? 'กำลังโหลด...' : (active ? 'ต่ออายุแพ็กเกจนี้' : 'เลือกแพ็กเกจนี้');
 
   return (
     <div className="animate-fadeIn max-w-2xl mx-auto">
@@ -90,6 +178,11 @@ function SubscriptionContent() {
               ? `ใช้งานได้ถึงวันที่ ${formatDate(sub.subscription_expire_date)}`
               : 'ยังไม่มีข้อมูลการสมัครใช้งาน'}
           </p>
+          {active && remainingDays > 0 && (
+            <p style={{ color: 'var(--success-600)', fontSize: '0.9rem', marginTop: '0.5rem', fontWeight: 600 }}>
+              เหลืออีก {remainingDays} วัน
+            </p>
+          )}
         </div>
       </div>
 
@@ -97,13 +190,35 @@ function SubscriptionContent() {
       <div className="card" style={{ marginBottom: '1.5rem' }}>
         <div className="card-header">
           <Zap size={18} style={{ display: 'inline', marginRight: '0.5rem' }} />
-          เลือกแพ็กเกจต่ออายุการใช้งาน
+          {active ? 'ต่ออายุการใช้งาน' : 'เลือกแพ็กเกจต่ออายุการใช้งาน'}
         </div>
         <div className="card-body">
-          <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', textAlign: 'center' }}>
+          <p style={{ color: 'var(--text-secondary)', marginBottom: '1rem', textAlign: 'center' }}>
             ชำระเงินผ่าน Stripe — รองรับ PromptPay และบัตรเครดิต/เดบิต<br />
             <span style={{ fontSize: '0.875rem', color: 'var(--success-600)' }}>ชำระเงินสำเร็จ ใช้งานได้ทันที ไม่ต้องรออนุมัติ</span>
           </p>
+
+          {/* แจ้งเรื่องวันสะสม */}
+          {active && remainingDays > 0 && (
+            <div style={{
+              background: 'var(--success-50, #f0fdf4)',
+              border: '1px solid var(--success-200, #bbf7d0)',
+              borderRadius: 'var(--radius-md)',
+              padding: '0.75rem 1rem',
+              marginBottom: '1.25rem',
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '0.5rem',
+              fontSize: '0.875rem',
+              color: 'var(--success-700, #15803d)',
+            }}>
+              <Info size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
+              <span>
+                คุณยังเหลืออายุการใช้งานอีก <strong>{remainingDays} วัน</strong> — 
+                หากต่ออายุตอนนี้ วันที่เหลืออยู่จะถูก<strong>รวมเข้ากับแพ็กเกจใหม่</strong> ไม่มีวันหายไปครับ
+              </span>
+            </div>
+          )}
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
             {/* แพ็กเกจรายเดือน */}
@@ -130,7 +245,7 @@ function SubscriptionContent() {
                 disabled={paying}
                 onClick={() => handlePayment('monthly')}
               >
-                {paying ? 'กำลังโหลด...' : 'เลือกแพ็กเกจนี้'}
+                {monthlyButtonText}
               </button>
             </div>
 
@@ -182,7 +297,7 @@ function SubscriptionContent() {
                 disabled={paying}
                 onClick={() => handlePayment('yearly')}
               >
-                {paying ? 'กำลังโหลด...' : 'เลือกแพ็กเกจนี้'}
+                {yearlyButtonText}
               </button>
             </div>
           </div>

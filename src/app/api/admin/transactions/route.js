@@ -28,19 +28,34 @@ export async function PUT(request) {
         [session.user.id, transactionId]
       );
 
-      // ดึง shop_id จาก transaction
-      const txRows = await query('SELECT shop_id FROM transactions WHERE id = ?', [transactionId]);
+      // ดึง shop_id และจำนวนวันจาก transaction
+      const txRows = await query(
+        'SELECT shop_id, period_start, period_end FROM transactions WHERE id = ?',
+        [transactionId]
+      );
       if (txRows.length > 0) {
-        // บวก subscription +30 วัน
+        // คำนวณจำนวนวันจาก period_start/period_end ถ้ามี ไม่งั้น fallback เป็น 30 วัน
+        let days = 30;
+        if (txRows[0].period_start && txRows[0].period_end) {
+          const start = new Date(txRows[0].period_start);
+          const end = new Date(txRows[0].period_end);
+          const diffMs = end.getTime() - start.getTime();
+          const calculatedDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
+          if (calculatedDays > 0) {
+            days = calculatedDays;
+          }
+        }
+
+        // บวก subscription ตามจำนวนวันที่ถูกต้อง
         await query(
           `UPDATE shops SET 
             subscription_expire_date = DATE_ADD(
               GREATEST(COALESCE(subscription_expire_date, CURDATE()), CURDATE()), 
-              INTERVAL 30 DAY
+              INTERVAL ? DAY
             ),
             status = 'active'
            WHERE id = ?`,
-          [txRows[0].shop_id]
+          [days, txRows[0].shop_id]
         );
       }
     } else {

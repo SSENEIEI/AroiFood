@@ -179,7 +179,7 @@ export async function initDatabase() {
       CREATE TABLE IF NOT EXISTS transactions (
         id INT AUTO_INCREMENT PRIMARY KEY,
         shop_id INT NOT NULL,
-        amount DECIMAL(10,2) NOT NULL DEFAULT 50.00,
+        amount DECIMAL(10,2) NOT NULL DEFAULT 69.00,
         payment_method VARCHAR(50) DEFAULT 'promptpay',
         slip_url VARCHAR(500) DEFAULT NULL,
         status ENUM('pending', 'confirmed', 'rejected') DEFAULT 'pending',

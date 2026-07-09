@@ -34,6 +34,7 @@ export async function POST(request) {
     const plan = session.metadata?.plan;
     const days = parseInt(session.metadata?.days || '30');
     const amount = (session.amount_total || 0) / 100; // แปลง satang → บาท
+    const stripeSessionId = session.id;
 
     if (!shopId) {
       console.error('Missing shopId in metadata');
@@ -41,6 +42,19 @@ export async function POST(request) {
     }
 
     try {
+      // ===== Idempotency Check =====
+      // ตรวจสอบว่า session นี้เคยถูกบันทึกไปแล้วหรือยัง
+      // ป้องกัน Stripe ส่ง webhook ซ้ำ (Stripe retry ได้ถึง 15 ครั้ง)
+      const existing = await query(
+        `SELECT id FROM transactions WHERE slip_url = ? LIMIT 1`,
+        [`stripe:${stripeSessionId}`]
+      );
+
+      if (existing.length > 0) {
+        console.log(`⚠️ Duplicate webhook ignored: session ${stripeSessionId} already processed (tx #${existing[0].id})`);
+        return NextResponse.json({ received: true, duplicate: true });
+      }
+
       // 1. บันทึก transaction ลง DB
       await insert(
         `INSERT INTO transactions 
@@ -49,7 +63,7 @@ export async function POST(request) {
         [
           shopId,
           amount,
-          `stripe:${session.id}`, // เก็บ session ID แทน slip_url
+          `stripe:${stripeSessionId}`, // เก็บ session ID แทน slip_url
           days,
         ]
       );

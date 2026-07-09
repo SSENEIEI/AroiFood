@@ -15,12 +15,18 @@ async function main() {
     // Create database first if not exists
     const mysql = await import('mysql2/promise');
     const connection = await mysql.createConnection({
-      host: process.env.DB_HOST || 'localhost',
-      user: process.env.DB_USER || 'root',
-      password: process.env.DB_PASSWORD || '',
+      host: process.env.MYSQL_HOST || 'localhost',
+      port: Number(process.env.MYSQL_PORT || 3306),
+      user: process.env.MYSQL_USER || 'root',
+      password: process.env.MYSQL_PASSWORD || '',
+      ssl: process.env.MYSQL_HOST && process.env.MYSQL_HOST.includes('tidbcloud') ? {
+        minVersion: 'TLSv1.2',
+        rejectUnauthorized: true
+      } : undefined,
     });
     
-    await connection.query('CREATE DATABASE IF NOT EXISTS aroifood CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;');
+    const dbName = process.env.MYSQL_DATABASE || 'aroifood';
+    await connection.query(`CREATE DATABASE IF NOT EXISTS ${dbName} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`);
     await connection.end();
     
     const { initDatabase } = await import('../src/lib/db-init.js');

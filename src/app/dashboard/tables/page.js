@@ -217,24 +217,7 @@ export default function DashboardTablesPage() {
               </div>
             </button>
 
-            {/* Pickup */}
-            <button
-              onClick={() => handleTableModeChange('pickup')}
-              style={{
-                padding: '1rem',
-                cursor: 'pointer',
-                border: tableMode === 'pickup' ? '2px solid var(--primary-500)' : '2px solid var(--border-light)',
-                background: tableMode === 'pickup' ? 'var(--primary-50)' : 'var(--bg-secondary)',
-                borderRadius: 'var(--radius-lg)',
-                textAlign: 'center',
-                transition: 'all 0.2s',
-              }}
-            >
-              <div style={{ fontWeight: 600, marginBottom: '0.25rem' }}>สแกนที่โต๊ะ + รับเอง</div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>
-                ลูกค้าสแกน QR โต๊ะ สั่งแล้วไปรับเอง
-              </div>
-            </button>
+
 
             {/* Serve */}
             <button
@@ -275,8 +258,8 @@ export default function DashboardTablesPage() {
                     className="form-input"
                     min="1"
                     max="50"
+                    onChange={(e) => setAddCount(e.target.value === '' ? '' : parseInt(e.target.value) || 1)}
                     value={addCount}
-                    onChange={(e) => setAddCount(parseInt(e.target.value) || 1)}
                   />
                 </div>
                 <button

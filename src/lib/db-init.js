@@ -250,6 +250,20 @@ export async function initDatabase() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
 
+    // ตาราง otp_verifications สำหรับการยืนยันเบอร์มือถือ
+    await connection.execute(`
+      CREATE TABLE IF NOT EXISTS otp_verifications (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        phone VARCHAR(20) NOT NULL,
+        otp_code VARCHAR(6) NOT NULL,
+        expires_at DATETIME NOT NULL,
+        is_verified BOOLEAN DEFAULT false,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_phone (phone),
+        INDEX idx_otp_code (otp_code)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
     // สร้าง Admin account ถ้ายังไม่มี
     const adminEmail = process.env.ADMIN_EMAIL || 'phachrphlmikaew500@gmail.com';
     const adminPassword = process.env.ADMIN_PASSWORD || 'admin123456';

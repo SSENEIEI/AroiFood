@@ -25,7 +25,7 @@ export async function POST(request) {
     // We removed auto-init here to prevent Vercel Serverless Function timeouts (504 errors)
 
     const body = await request.json();
-    const { name, email, password, shopName, shopDescription, promptpayId, promptpayName } = body;
+    const { name, email, password, phone, shopName, shopDescription, promptpayId, promptpayName } = body;
 
     // Rate Limiting (จำกัด 3 ครั้งต่อ 15 นาที สำหรับการสมัคร)
     const { isRateLimited } = rateLimit(request, 3, 15 * 60 * 1000);
@@ -40,9 +40,9 @@ export async function POST(request) {
     const safePromptpayName = escapeHtml(promptpayName?.trim());
 
     // Validation
-    if (!name || !email || !password || !shopName || !promptpayId) {
+    if (!name || !email || !password || !phone || !shopName || !promptpayId) {
       return NextResponse.json(
-        { error: 'กรุณากรอกข้อมูลที่จำเป็นให้ครบ (รวมถึงเบอร์พร้อมเพย์)' },
+        { error: 'กรุณากรอกข้อมูลที่จำเป็นให้ครบ (รวมถึงเบอร์มือถือและเบอร์พร้อมเพย์)' },
         { status: 400 }
       );
     }
@@ -80,8 +80,8 @@ export async function POST(request) {
     const result = await transaction(async (conn) => {
       // 1. สร้าง user ก่อน (ยังไม่มี shop_id)
       const [userResult] = await conn.execute(
-        'INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)',
-        [safeName, email, hashedPassword, 'owner']
+        'INSERT INTO users (name, email, password, phone, role) VALUES (?, ?, ?, ?, ?)',
+        [safeName, email, hashedPassword, phone, 'owner']
       );
       const userId = userResult.insertId;
 

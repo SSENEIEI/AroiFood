@@ -18,20 +18,82 @@ export default function RegisterPage() {
     email: '',
     password: '',
     confirmPassword: '',
+    phone: '',
     shopName: '',
     shopDescription: '',
     promptpayId: '',
     promptpayName: '',
   });
 
+  const [otp, setOtp] = useState('');
+  const [isOtpSent, setIsOtpSent] = useState(false);
+  const [isPhoneVerified, setIsPhoneVerified] = useState(false);
+  const [otpLoading, setOtpLoading] = useState(false);
+
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
+  const handleSendOtp = async () => {
+    if (!form.phone || form.phone.length < 9) {
+      Swal.fire({ icon: 'error', title: 'พบข้อผิดพลาด', text: 'กรุณากรอกเบอร์มือถือที่ถูกต้อง' });
+      return;
+    }
+    setOtpLoading(true);
+    try {
+      const res = await fetch('/api/auth/otp/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: form.phone })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      
+      setIsOtpSent(true);
+      Swal.fire({ 
+        icon: 'success', 
+        title: 'ส่งรหัสแล้ว', 
+        text: data.mockOtp ? `รหัส OTP สำหรับทดสอบคือ: ${data.mockOtp}` : 'กรุณาตรวจสอบ SMS ของคุณ' 
+      });
+    } catch (err) {
+      Swal.fire({ icon: 'error', title: 'พบข้อผิดพลาด', text: err.message });
+    } finally {
+      setOtpLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    if (!otp || otp.length !== 6) {
+      Swal.fire({ icon: 'error', title: 'พบข้อผิดพลาด', text: 'กรุณากรอกรหัส OTP 6 หลัก' });
+      return;
+    }
+    setOtpLoading(true);
+    try {
+      const res = await fetch('/api/auth/otp/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: form.phone, otp })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      
+      setIsPhoneVerified(true);
+      Swal.fire({ icon: 'success', title: 'ยืนยันสำเร็จ', text: 'เบอร์มือถือของคุณได้รับการยืนยันแล้ว' });
+    } catch (err) {
+      Swal.fire({ icon: 'error', title: 'พบข้อผิดพลาด', text: err.message });
+    } finally {
+      setOtpLoading(false);
+    }
+  };
+
   const handleNext = (e) => {
     e.preventDefault();
-    if (!form.name || !form.email || !form.password) {
+    if (!form.name || !form.email || !form.password || !form.phone) {
       Swal.fire({ icon: 'error', title: 'พบข้อผิดพลาด', text: 'กรุณากรอกข้อมูลให้ครบ' });
+      return;
+    }
+    if (!isPhoneVerified) {
+      Swal.fire({ icon: 'warning', title: 'แจ้งเตือน', text: 'กรุณายืนยันเบอร์มือถือด้วยรหัส OTP ก่อนดำเนินการต่อ' });
       return;
     }
     if (form.password.length < 6) {
@@ -152,6 +214,58 @@ export default function RegisterPage() {
                   required
                 />
               </div>
+
+              <div className="form-group">
+                <label className="form-label">เบอร์มือถือ *</label>
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <input
+                    type="tel"
+                    name="phone"
+                    className="form-input"
+                    placeholder="08X-XXX-XXXX"
+                    value={form.phone}
+                    onChange={handleChange}
+                    disabled={isPhoneVerified}
+                    required
+                  />
+                  {!isPhoneVerified && (
+                    <button 
+                      type="button" 
+                      className="btn btn-secondary" 
+                      onClick={handleSendOtp}
+                      disabled={otpLoading}
+                      style={{ whiteSpace: 'nowrap' }}
+                    >
+                      {otpLoading ? 'กำลังส่ง...' : 'ขอรหัส OTP'}
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {!isPhoneVerified && isOtpSent && (
+                <div className="form-group animate-slideUp">
+                  <label className="form-label">รหัส OTP 6 หลัก *</label>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <input
+                      type="text"
+                      className="form-input"
+                      placeholder="XXXXXX"
+                      value={otp}
+                      onChange={(e) => setOtp(e.target.value)}
+                      maxLength={6}
+                    />
+                    <button 
+                      type="button" 
+                      className="btn btn-primary" 
+                      onClick={handleVerifyOtp}
+                      disabled={otpLoading}
+                      style={{ whiteSpace: 'nowrap' }}
+                    >
+                      {otpLoading ? 'กำลังตรวจสอบ...' : 'ยืนยัน OTP'}
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <div className="form-group">
                 <label className="form-label">รหัสผ่าน *</label>

@@ -250,19 +250,42 @@ export async function initDatabase() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
 
-    // ตาราง otp_verifications สำหรับการยืนยันเบอร์มือถือ
+    // ตาราง otp_verifications สำหรับการยืนยันอีเมล
     await connection.execute(`
       CREATE TABLE IF NOT EXISTS otp_verifications (
         id INT AUTO_INCREMENT PRIMARY KEY,
-        phone VARCHAR(20) NOT NULL,
+        email VARCHAR(255) NOT NULL,
+        phone VARCHAR(20) DEFAULT NULL,
         otp_code VARCHAR(6) NOT NULL,
         expires_at DATETIME NOT NULL,
         is_verified BOOLEAN DEFAULT false,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_email (email),
         INDEX idx_phone (phone),
         INDEX idx_otp_code (otp_code)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
+
+    // Migrate DB เดิมที่เคยเก็บ OTP ตามเบอร์มือถือ
+    try {
+      await connection.execute(`ALTER TABLE otp_verifications ADD COLUMN email VARCHAR(255) DEFAULT NULL AFTER id`);
+      console.log('  ➕ Added email column to otp_verifications');
+    } catch (e) {
+      if (!e.message.includes('Duplicate column')) throw e;
+    }
+
+    try {
+      await connection.execute('ALTER TABLE otp_verifications MODIFY phone VARCHAR(20) DEFAULT NULL');
+    } catch (e) {
+      if (!e.message.includes("Unknown column 'phone'")) throw e;
+    }
+
+    try {
+      await connection.execute('ALTER TABLE otp_verifications ADD INDEX idx_email (email)');
+      console.log('  ➕ Added email index to otp_verifications');
+    } catch (e) {
+      if (!e.message.includes('Duplicate key name')) throw e;
+    }
 
     // สร้าง Admin account ถ้ายังไม่มี
     const adminEmail = process.env.ADMIN_EMAIL || 'phachrphlmikaew500@gmail.com';

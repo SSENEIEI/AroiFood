@@ -27,16 +27,23 @@ export default function RegisterPage() {
 
   const [otp, setOtp] = useState('');
   const [isOtpSent, setIsOtpSent] = useState(false);
-  const [isPhoneVerified, setIsPhoneVerified] = useState(false);
+  const [isEmailVerified, setIsEmailVerified] = useState(false);
   const [otpLoading, setOtpLoading] = useState(false);
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setForm({ ...form, [name]: value });
+
+    if (name === 'email') {
+      setOtp('');
+      setIsOtpSent(false);
+      setIsEmailVerified(false);
+    }
   };
 
   const handleSendOtp = async () => {
-    if (!form.phone || form.phone.length < 9) {
-      Swal.fire({ icon: 'error', title: 'พบข้อผิดพลาด', text: 'กรุณากรอกเบอร์มือถือที่ถูกต้อง' });
+    if (!form.email) {
+      Swal.fire({ icon: 'error', title: 'พบข้อผิดพลาด', text: 'กรุณากรอกอีเมล' });
       return;
     }
     setOtpLoading(true);
@@ -44,7 +51,7 @@ export default function RegisterPage() {
       const res = await fetch('/api/auth/otp/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: form.phone })
+        body: JSON.stringify({ email: form.email })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
@@ -53,7 +60,7 @@ export default function RegisterPage() {
       Swal.fire({ 
         icon: 'success', 
         title: 'ส่งรหัสแล้ว', 
-        text: data.mockOtp ? `รหัส OTP สำหรับทดสอบคือ: ${data.mockOtp}` : 'กรุณาตรวจสอบ SMS ของคุณ' 
+        text: 'กรุณาตรวจสอบรหัส OTP ในอีเมลของคุณ' 
       });
     } catch (err) {
       Swal.fire({ icon: 'error', title: 'พบข้อผิดพลาด', text: err.message });
@@ -72,13 +79,13 @@ export default function RegisterPage() {
       const res = await fetch('/api/auth/otp/verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: form.phone, otp })
+        body: JSON.stringify({ email: form.email, otp })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       
-      setIsPhoneVerified(true);
-      Swal.fire({ icon: 'success', title: 'ยืนยันสำเร็จ', text: 'เบอร์มือถือของคุณได้รับการยืนยันแล้ว' });
+      setIsEmailVerified(true);
+      Swal.fire({ icon: 'success', title: 'ยืนยันสำเร็จ', text: 'อีเมลของคุณได้รับการยืนยันแล้ว' });
     } catch (err) {
       Swal.fire({ icon: 'error', title: 'พบข้อผิดพลาด', text: err.message });
     } finally {
@@ -92,8 +99,8 @@ export default function RegisterPage() {
       Swal.fire({ icon: 'error', title: 'พบข้อผิดพลาด', text: 'กรุณากรอกข้อมูลให้ครบ' });
       return;
     }
-    if (!isPhoneVerified) {
-      Swal.fire({ icon: 'warning', title: 'แจ้งเตือน', text: 'กรุณายืนยันเบอร์มือถือด้วยรหัส OTP ก่อนดำเนินการต่อ' });
+    if (!isEmailVerified) {
+      Swal.fire({ icon: 'warning', title: 'แจ้งเตือน', text: 'กรุณายืนยันอีเมลด้วยรหัส OTP ก่อนดำเนินการต่อ' });
       return;
     }
     if (form.password.length < 6) {
@@ -204,45 +211,49 @@ export default function RegisterPage() {
 
               <div className="form-group">
                 <label className="form-label">อีเมล *</label>
-                <input
-                  type="email"
-                  name="email"
-                  className="form-input"
-                  placeholder="email@example.com"
-                  value={form.email}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label className="form-label">เบอร์มือถือ *</label>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'stretch' }}>
                   <input
-                    type="tel"
-                    name="phone"
+                    type="email"
+                    name="email"
                     className="form-input"
-                    placeholder="08X-XXX-XXXX"
-                    value={form.phone}
+                    placeholder="email@example.com"
+                    value={form.email}
                     onChange={handleChange}
-                    disabled={isPhoneVerified}
+                    disabled={isEmailVerified}
                     required
+                    style={{ flex: 1, minWidth: 0 }}
                   />
-                  {!isPhoneVerified && (
+                  {!isEmailVerified && (
                     <button 
                       type="button" 
                       className="btn btn-secondary" 
                       onClick={handleSendOtp}
                       disabled={otpLoading}
-                      style={{ whiteSpace: 'nowrap' }}
+                      style={{ whiteSpace: 'nowrap', minWidth: '112px', paddingInline: '1rem' }}
                     >
                       {otpLoading ? 'กำลังส่ง...' : 'ขอรหัส OTP'}
                     </button>
                   )}
                 </div>
+                {isOtpSent && !isEmailVerified && (
+                  <span className="form-hint">ระบบส่งรหัส OTP ไปที่อีเมลนี้เท่านั้น</span>
+                )}
               </div>
 
-              {!isPhoneVerified && isOtpSent && (
+              <div className="form-group">
+                <label className="form-label">เบอร์มือถือ *</label>
+                <input
+                  type="tel"
+                  name="phone"
+                  className="form-input"
+                  placeholder="08X-XXX-XXXX"
+                  value={form.phone}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+              {!isEmailVerified && isOtpSent && (
                 <div className="form-group animate-slideUp">
                   <label className="form-label">รหัส OTP 6 หลัก *</label>
                   <div style={{ display: 'flex', gap: '0.5rem' }}>

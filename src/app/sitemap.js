@@ -1,7 +1,7 @@
 import { blogPosts } from '@/lib/blogData';
 
 export default function sitemap() {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://aroifood.com';
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://aroifood.site';
 
   // Static routes
   const routes = [

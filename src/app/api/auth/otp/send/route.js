@@ -50,7 +50,7 @@ export async function POST(request) {
 
     if (process.env.RESEND_API_KEY) {
       await resend.emails.send({
-        from: process.env.RESEND_FROM_EMAIL || 'AroiFood <noreply@aroifood.com>',
+        from: process.env.RESEND_FROM_EMAIL || 'AroiFood <noreply@aroifood.site>',
         to: normalizedEmail,
         subject: 'รหัส OTP สำหรับสมัครสมาชิก AroiFood',
         html: `

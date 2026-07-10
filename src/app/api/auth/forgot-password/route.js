@@ -36,7 +36,7 @@ export async function POST(request) {
 
     // ส่งอีเมลผ่าน Resend
     await resend.emails.send({
-      from: process.env.RESEND_FROM_EMAIL || 'AroiFood <noreply@aroifood.com>',
+      from: process.env.RESEND_FROM_EMAIL || 'AroiFood <noreply@aroifood.site>',
       to: user.email,
       subject: 'รีเซ็ตรหัสผ่าน AroiFood',
       html: `
